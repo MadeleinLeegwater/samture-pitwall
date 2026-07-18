@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Samture Pitwall — Ecosystem Delivery Telemetry</title>
+<style>
+  :root {
+    --bg: #101020;
+    --bg-deep: #0B0B16;
+    --panel: #171729;
+    --panel-2: #1A1A2E;
+    --line: rgba(247,245,239,.09);
+    --line-soft: rgba(247,245,239,.05);
+    --ink: #F7F5EF;
+    --ink-soft: rgba(247,245,239,.68);
+    --ink-muted: rgba(247,245,239,.42);
+    --teal: #22B8B5;
+    --teal-bright: #3BE0DC;
+    --teal-dim: rgba(34,184,181,.14);
+    --amber: #E5B454;
+    --sans: 'Montserrat','Avenir Next','Segoe UI','Helvetica Neue',Arial,sans-serif;
+    --mono: 'SF Mono','Cascadia Code','Consolas',ui-monospace,monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scrollbar-color: rgba(247,245,239,.2) var(--bg); }
+  body {
+    font-family: var(--sans);
+    background:
+      radial-gradient(1100px 500px at 70% -10%, rgba(34,184,181,.10), transparent 60%),
+      radial-gradient(900px 600px at 0% 110%, rgba(34,184,181,.06), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: linear-gradient(rgba(247,245,239,.022) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(247,245,239,.022) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .wrap { position: relative; z-index: 1; max-width: 1460px; margin: 0 auto; padding: 0 22px 40px; }
+
+  /* ---------- header ---------- */
+  header {
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 16px 0 14px; border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { height: 34px; display: block; }
+  .brand .divider { width: 1px; height: 26px; background: var(--line); }
+  .brand h1 { font-size: 15px; letter-spacing: .34em; font-weight: 700; }
+  .brand .sub { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-muted); margin-top: 3px; }
+  .head-mid { flex: 1; min-width: 240px; text-align: center; }
+  .head-mid .engagement { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+  .head-mid .engagement b { color: var(--teal-bright); font-weight: 600; }
+  .head-right { display: flex; align-items: center; gap: 12px; }
+  .clock { font-family: var(--mono); font-size: 17px; color: var(--ink); letter-spacing: .06em; }
+  .clock small { display: block; font-size: 9px; letter-spacing: .22em; color: var(--ink-muted); text-align: right; font-family: var(--sans); }
+  .demo-badge {
+    font-size: 9px; letter-spacing: .2em; font-weight: 700; color: var(--amber);
+    border: 1px solid rgba(229,180,84,.45); border-radius: 2px; padding: 5px 9px;
+    text-transform: uppercase; animation: badge-breathe 3.2s ease-in-out infinite;
+  }
+  @keyframes badge-breathe { 0%,100% { opacity: .75; } 50% { opacity: 1; } }
+  .controls { display: flex; gap: 6px; }
+  .ctl {
+    background: var(--panel); color: var(--ink-soft); border: 1px solid var(--line);
+    border-radius: 2px; font-family: var(--sans); font-size: 10px; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase; padding: 7px 11px; cursor: pointer;
+    transition: all .18s;
+  }
+  .ctl:hover { color: var(--ink); border-color: rgba(34,184,181,.5); }
+  .ctl.active { color: var(--bg-deep); background: var(--teal); border-color: var(--teal); }
+
+  /* ---------- journey strip ---------- */
+  .journey { display: flex; align-items: stretch; gap: 0; margin: 18px 0 20px; }
+  .j-step { flex: 1; position: relative; padding: 12px 14px 11px; background: var(--panel); border: 1px solid var(--line); border-right: none; }
+  .j-step:first-child { border-radius: 3px 0 0 3px; }
+  .j-step:last-child { border-right: 1px solid var(--line); border-radius: 0 3px 3px 0; }
+  .j-step .k { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-muted); }
+  .j-step .v { font-size: 12.5px; font-weight: 600; margin-top: 4px; color: var(--ink-soft); }
+  .j-step.done .v { color: var(--ink); }
+  .j-step.done .k::after { content: " ✓"; color: var(--teal); letter-spacing: 0; }
+  .j-step.now { background: linear-gradient(180deg, rgba(34,184,181,.16), rgba(34,184,181,.05)); border-color: rgba(34,184,181,.55); box-shadow: 0 0 24px rgba(34,184,181,.12) inset; }
+  .j-step.now .k { color: var(--teal-bright); }
+  .j-step.now .v { color: var(--ink); }
+  .j-step.now::after {
+    content: ""; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 3px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--teal) var(--jp,54%), rgba(247,245,239,.12) var(--jp,54%));
+  }
+  .j-step .phase { font-size: 9.5px; color: var(--ink-muted); margin-top: 3px; }
+  .j-step.now .phase { color: var(--ink-soft); }
+
+  /* ---------- use case strip ---------- */
+  .usecase {
+    display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+    border: 1px solid var(--line); border-left: 3px solid var(--teal); border-radius: 3px;
+    background: linear-gradient(90deg, rgba(34,184,181,.07), transparent 55%), var(--panel);
+    padding: 13px 18px; margin-bottom: 20px;
+  }
+  .usecase .u-k { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--teal); font-weight: 700; white-space: nowrap; }
+  .usecase p { flex: 1; min-width: 300px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+  .usecase p b { color: var(--ink); font-weight: 600; }
+  .usecase .u-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* ---------- grid ---------- */
+  .grid { display: grid; grid-template-columns: 400px 1fr 372px; gap: 18px; align-items: start; }
+  @media (max-width: 1240px) { .grid { grid-template-columns: 1fr 1fr; } .col-c { order: 3; grid-column: 1 / -1; } }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+  .panel + .panel { margin-top: 18px; }
+  .p-head { display: flex; align-items: baseline; justify-content: space-between; padding: 13px 16px 0; }
+  .p-head h2 { font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--teal); font-weight: 700; }
+  .p-head .meta { font-size: 9.5px; letter-spacing: .08em; color: var(--ink-muted); }
+
+  /* ---------- the chain ---------- */
+  .chain { padding: 14px 16px 18px; position: relative; }
+  .layer {
+    position: relative; border: 1px solid var(--line); border-radius: 3px; padding: 11px 13px 11px 15px;
+    background: var(--panel-2); transition: border-color .3s, box-shadow .3s;
+  }
+  .layer::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: rgba(34,184,181,.35); border-radius: 3px 0 0 3px; transition: background .3s; }
+  .layer.hot { border-color: rgba(59,224,220,.7); box-shadow: 0 0 26px rgba(34,184,181,.18); }
+  .layer.hot::before { background: var(--teal-bright); }
+  .layer .l-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .layer .l-num { font-family: var(--mono); font-size: 10px; color: var(--ink-muted); }
+  .layer h3 { font-size: 12.5px; font-weight: 600; letter-spacing: .02em; }
+  .layer .l-owner { font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--teal); white-space: nowrap; }
+  .layer .l-live { display: flex; align-items: center; gap: 7px; margin-top: 7px; min-height: 15px; }
+  .layer .l-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--teal); flex: none; animation: dot-pulse 2.4s ease-in-out infinite; }
+  @keyframes dot-pulse { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+  .layer .l-act { font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .layer .l-count { font-family: var(--mono); font-size: 10px; color: var(--ink-muted); flex: none; }
+
+  .gate { position: relative; display: flex; align-items: center; justify-content: center; height: 34px; }
+  .gate::before, .gate::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(34,184,181,.35)); }
+  .gate::after { background: linear-gradient(90deg, rgba(34,184,181,.35), transparent); }
+  .gate .g-chip {
+    display: flex; align-items: center; gap: 6px; border: 1px solid rgba(34,184,181,.4); border-radius: 20px;
+    padding: 3px 11px; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft);
+    background: var(--bg-deep); white-space: nowrap; transition: all .25s;
+  }
+  .gate .g-chip svg { width: 9px; height: 11px; flex: none; }
+  .gate.hot .g-chip { color: var(--bg-deep); background: var(--teal-bright); border-color: var(--teal-bright); box-shadow: 0 0 18px rgba(59,224,220,.5); }
+  .gate.hot .g-chip svg path { stroke: var(--bg-deep); }
+  .rail { position: absolute; left: 50%; width: 7px; height: 7px; border-radius: 50%; background: var(--teal-bright);
+    box-shadow: 0 0 12px 3px rgba(59,224,220,.55); transform: translateX(-50%); pointer-events: none; opacity: 0; z-index: 3; }
+  .chain-note { margin-top: 12px; font-size: 10px; color: var(--ink-muted); line-height: 1.5; }
+  .chain-note b { color: var(--ink-soft); font-weight: 600; }
+
+  /* ---------- feed ---------- */
+  .feed-panel { display: flex; flex-direction: column; }
+  .feed { padding: 10px 8px 14px; max-height: 566px; overflow-y: auto; scrollbar-width: thin; }
+  .evt {
+    display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 9px 10px; border-radius: 3px; cursor: pointer;
+    border: 1px solid transparent; transition: background .2s, border-color .2s;
+    animation: evt-in .45s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes evt-in { from { opacity: 0; transform: translateY(-9px); } to { opacity: 1; transform: none; } }
+  .evt:hover { background: rgba(247,245,239,.035); border-color: var(--line); }
+  .evt.sel { background: var(--teal-dim); border-color: rgba(34,184,181,.45); }
+  .evt .t { font-family: var(--mono); font-size: 10px; color: var(--ink-muted); padding-top: 2px; }
+  .evt .title { font-size: 12px; color: var(--ink); line-height: 1.35; }
+  .evt .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .tag { font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase; padding: 2px 7px; border-radius: 2px; border: 1px solid var(--line); color: var(--ink-muted); }
+  .tag.layer-tag { color: var(--teal); border-color: rgba(34,184,181,.35); }
+  .tag.rhythm { color: var(--amber); border-color: rgba(229,180,84,.4); }
+  .evt.rhythm-evt .title { color: var(--amber); }
+
+  .prov { border-top: 1px solid var(--line); background: var(--bg-deep); padding: 14px 16px; display: none; }
+  .prov.open { display: block; animation: evt-in .3s; }
+  .prov h4 { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--teal); margin-bottom: 9px; }
+  .prov table { width: 100%; border-collapse: collapse; }
+  .prov td { font-size: 11px; padding: 3.5px 0; vertical-align: top; }
+  .prov td:first-child { color: var(--ink-muted); width: 108px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding-top: 5px; }
+  .prov td:last-child { color: var(--ink-soft); }
+  .prov .trustpath { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+
+  /* ---------- radar ---------- */
+  .radar-wrap { display: flex; gap: 6px; padding: 8px 16px 16px; align-items: center; }
+  .radar-wrap svg { flex: none; }
+  .radar-side { flex: 1; min-width: 0; }
+  .score-hero { font-size: 34px; font-weight: 700; color: var(--ink); line-height: 1; }
+  .score-hero small { font-size: 13px; color: var(--ink-muted); font-weight: 500; }
+  .score-label { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); margin-top: 5px; }
+  .score-note { font-size: 10px; color: var(--ink-muted); margin-top: 8px; line-height: 1.5; }
+  .radar-poly { fill: rgba(34,184,181,.18); stroke: var(--teal); stroke-width: 1.6; stroke-linejoin: round; }
+  .radar-grid { fill: none; stroke: rgba(247,245,239,.08); }
+  .radar-axis { stroke: rgba(247,245,239,.06); }
+  .radar-lbl { font-size: 7.6px; fill: rgba(247,245,239,.55); font-family: var(--sans); letter-spacing: .04em; }
+  .radar-dot { fill: var(--teal-bright); }
+
+  /* ---------- metrics ---------- */
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .metric { padding: 12px 16px 14px; }
+  .metric + .metric { border-left: 1px solid var(--line); }
+  .metric .m-label { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-muted); }
+  .metric .m-hero { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+  .metric .m-val { font-size: 25px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .metric .m-delta { font-size: 10.5px; font-weight: 600; color: var(--teal-bright); }
+  .metric svg { display: block; margin-top: 8px; width: 100%; height: 46px; overflow: visible; }
+  .spark-line { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; }
+  .spark-area { fill: url(#sparkgrad); stroke: none; }
+  .spark-end { fill: var(--teal-bright); }
+  .spark-hover { fill: rgba(247,245,239,.9); font-size: 8.5px; font-family: var(--mono); }
+  .metric .m-sub { font-size: 9.5px; color: var(--ink-muted); margin-top: 6px; }
+  .metrics-foot { grid-column: 1 / -1; border-top: 1px solid var(--line); padding: 9px 16px; font-size: 9.5px; color: var(--ink-muted); display: flex; justify-content: space-between; }
+  .metrics-foot b { color: var(--ink-soft); font-weight: 600; }
+
+  /* ---------- models ---------- */
+  .models { padding: 12px 16px 16px; }
+  .model-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .model {
+    border: 1px solid var(--line); border-radius: 3px; background: var(--panel-2); padding: 9px 8px 8px;
+    cursor: pointer; text-align: center; transition: all .2s; position: relative;
+  }
+  .model:hover { border-color: rgba(34,184,181,.5); transform: translateY(-1px); }
+  .model.sel { border-color: var(--teal); background: var(--teal-dim); }
+  .model .m-name { font-size: 11px; font-weight: 600; }
+  .model .m-org { font-size: 8.5px; color: var(--ink-muted); margin-top: 3px; letter-spacing: .04em; }
+  .model .m-status { position: absolute; top: 5px; right: 6px; width: 6px; height: 6px; border-radius: 50%; }
+  .model .m-status.selected { background: var(--teal-bright); box-shadow: 0 0 7px rgba(59,224,220,.7); }
+  .model .m-status.tested { background: var(--ink-soft); opacity: .55; }
+  .model .m-status.candidate { background: transparent; border: 1px solid rgba(247,245,239,.4); }
+  .model.arabic .m-name::after { content: " ﻉ"; color: var(--teal); font-size: 10px; }
+  .model-detail { border: 1px solid rgba(34,184,181,.35); border-radius: 3px; background: var(--bg-deep); margin-top: 9px; padding: 12px 13px; display: none; }
+  .model-detail.open { display: block; animation: evt-in .28s; }
+  .model-detail h4 { font-size: 12.5px; margin-bottom: 2px; }
+  .model-detail h4 span { font-size: 9.5px; color: var(--ink-muted); font-weight: 500; margin-left: 6px; letter-spacing: .06em; }
+  .model-detail table { width: 100%; border-collapse: collapse; margin-top: 7px; }
+  .model-detail td { font-size: 10.5px; padding: 3px 0; }
+  .model-detail td:first-child { color: var(--ink-muted); width: 96px; text-transform: uppercase; font-size: 9px; letter-spacing: .08em; padding-top: 4.5px; }
+  .model-detail .swap-note { margin-top: 8px; font-size: 9.5px; color: var(--teal); border-top: 1px solid var(--line); padding-top: 8px; letter-spacing: .02em; }
+  .model-legend { display: flex; gap: 14px; margin: 10px 2px 0; font-size: 9px; color: var(--ink-muted); letter-spacing: .08em; text-transform: uppercase; }
+  .model-legend i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; }
+
+  /* ---------- drill-down drawer ---------- */
+  .layer, .gate .g-chip, .j-step { cursor: pointer; }
+  .layer:hover { border-color: rgba(34,184,181,.55); }
+  .j-step:hover { border-color: rgba(34,184,181,.45); }
+  .gate .g-chip:hover { border-color: var(--teal-bright); color: var(--ink); }
+  .radar-lbl { cursor: pointer; pointer-events: all; }
+  .radar-lbl:hover { fill: var(--teal-bright); }
+  .backdrop { position: fixed; inset: 0; background: rgba(11,11,22,.55); backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 40; }
+  .backdrop.open { opacity: 1; pointer-events: all; }
+  .drawer {
+    position: fixed; top: 0; right: -440px; width: 408px; max-width: 94vw; height: 100vh;
+    background: var(--bg-deep); border-left: 1px solid rgba(34,184,181,.35);
+    box-shadow: -30px 0 60px rgba(0,0,0,.5); z-index: 41; display: flex; flex-direction: column;
+    transition: right .32s cubic-bezier(.2,.9,.3,1);
+  }
+  .drawer.open { right: 0; }
+  .d-head { padding: 20px 22px 15px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .d-eyebrow { font-size: 9px; letter-spacing: .24em; text-transform: uppercase; color: var(--teal); font-weight: 700; }
+  .d-head h3 { font-size: 16.5px; margin-top: 6px; line-height: 1.3; }
+  .d-close { background: none; border: 1px solid var(--line); color: var(--ink-soft); border-radius: 2px; width: 27px; height: 27px; cursor: pointer; font-size: 13px; line-height: 1; flex: none; }
+  .d-close:hover { color: var(--ink); border-color: rgba(34,184,181,.6); }
+  .d-body { padding: 17px 22px 34px; overflow-y: auto; scrollbar-width: thin; }
+  .d-body > p { font-size: 12.5px; color: var(--ink-soft); line-height: 1.68; }
+  .d-sec { margin-top: 18px; }
+  .d-sec h5 { font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 9px; }
+  .d-list { list-style: none; }
+  .d-list li { font-size: 12px; color: var(--ink-soft); padding: 6.5px 0 6.5px 15px; position: relative; border-bottom: 1px solid var(--line-soft); line-height: 1.5; }
+  .d-list li::before { content: ""; position: absolute; left: 0; top: 13px; width: 5px; height: 5px; border-radius: 50%; background: var(--teal); }
+  .d-list li .lt { font-family: var(--mono); font-size: 10px; color: var(--ink-muted); margin-right: 7px; }
+  .d-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .d-kv { width: 100%; border-collapse: collapse; }
+  .d-kv td { font-size: 11.5px; padding: 4.5px 0; color: var(--ink-soft); vertical-align: top; line-height: 1.5; }
+  .d-kv td:first-child { color: var(--ink-muted); width: 106px; font-size: 9px; text-transform: uppercase; letter-spacing: .1em; padding-top: 6.5px; }
+  .d-score { display: flex; align-items: baseline; gap: 10px; }
+  .d-score .n { font-size: 36px; font-weight: 700; }
+  .d-score .n small { font-size: 14px; color: var(--ink-muted); font-weight: 500; }
+  .d-bar { height: 4px; border-radius: 2px; background: rgba(247,245,239,.1); margin-top: 10px; overflow: hidden; }
+  .d-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--teal), var(--teal-bright)); border-radius: 2px; }
+
+  /* ---------- architecture build-out & IP ---------- */
+  .bottom-grid { display: grid; grid-template-columns: 1fr 372px; gap: 18px; margin-top: 18px; align-items: start; }
+  @media (max-width: 1240px) { .bottom-grid { grid-template-columns: 1fr; } }
+  .arch { padding: 4px 16px 14px; }
+  .arch-band { display: grid; grid-template-columns: 126px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); align-items: start; }
+  .arch-band:last-of-type { border-bottom: none; }
+  .arch-band .b-label { font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); padding-top: 7px; line-height: 1.4; }
+  .arch-band .b-label b { display: block; color: var(--teal); font-size: 10px; letter-spacing: .14em; }
+  .b-comps { display: flex; flex-wrap: wrap; gap: 6px; }
+  .comp { font-size: 10.5px; padding: 6px 10px; border-radius: 2px; cursor: pointer; border: 1px solid transparent; transition: transform .18s; }
+  .comp.built { border-color: rgba(34,184,181,.55); background: var(--teal-dim); color: var(--ink); }
+  .comp.built::after { content: " ✓"; color: var(--teal-bright); font-size: 9px; }
+  .comp.building { border-color: rgba(229,180,84,.5); color: var(--ink-soft); background: rgba(229,180,84,.06); animation: comp-pulse 2.4s ease-in-out infinite; }
+  @keyframes comp-pulse { 0%,100% { border-color: rgba(229,180,84,.28); } 50% { border-color: rgba(229,180,84,.75); } }
+  .comp.planned { border: 1px dashed rgba(247,245,239,.25); color: var(--ink-muted); }
+  .comp:hover { transform: translateY(-1px); }
+  .arch-legend { display: flex; gap: 18px; padding: 11px 2px 0; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-muted); align-items: center; }
+  .arch-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .arch-progress { display: flex; align-items: center; gap: 10px; }
+  .arch-progress .ap-bar { width: 120px; height: 4px; border-radius: 2px; background: rgba(247,245,239,.1); overflow: hidden; display: inline-block; }
+  .arch-progress .ap-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--teal), var(--teal-bright)); border-radius: 2px; transition: width .6s; }
+  .ip { padding: 8px 16px 15px; }
+  .ip-row { display: flex; align-items: baseline; gap: 10px; padding: 8.5px 4px; border-bottom: 1px solid var(--line-soft); cursor: pointer; transition: background .2s; }
+  .ip-row:hover { background: rgba(247,245,239,.035); }
+  .ip-row:last-of-type { border-bottom: none; }
+  .ip-row .tm { font-size: 8px; color: var(--teal); border: 1px solid rgba(34,184,181,.4); border-radius: 2px; padding: 1px 5px; letter-spacing: .12em; flex: none; }
+  .ip-row .n { font-size: 12px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .ip-row .w { font-size: 9.5px; color: var(--ink-muted); margin-left: auto; text-align: right; letter-spacing: .04em; }
+  .ip-note { font-size: 10px; color: var(--ink-muted); line-height: 1.55; margin-top: 11px; }
+
+  /* ---------- rhythm bar ---------- */
+  .rhythm-bar {
+    margin-top: 18px; border: 1px solid var(--line); border-radius: 3px; background: var(--panel);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; padding: 11px 18px;
+  }
+  .rhythm-bar .r-title { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--teal); font-weight: 700; }
+  .r-item { font-size: 11px; color: var(--ink-soft); }
+  .r-item b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .r-item .r-k { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted); display: block; margin-bottom: 2px; }
+  .r-next { margin-left: auto; font-size: 10.5px; color: var(--amber); }
+  footer { margin-top: 16px; display: flex; justify-content: space-between; font-size: 9.5px; color: var(--ink-muted); letter-spacing: .06em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <img id="logo" alt="Samture" src="">
+      <div class="divider"></div>
+      <div>
+        <h1>PITWALL</h1>
+        <div class="sub">Ecosystem delivery telemetry</div>
+      </div>
+    </div>
+    <div class="head-mid">
+      <div class="engagement">Demonstration engagement · <b>Cornerstone Sprint</b> · Build iteration 3 of 5</div>
+    </div>
+    <div class="head-right">
+      <div class="demo-badge">Simulated data</div>
+      <div class="controls">
+        <button class="ctl active" id="btn-play">Live</button>
+        <button class="ctl" id="btn-pause">Pause</button>
+        <button class="ctl" id="btn-fast">4×</button>
+        <button class="ctl" id="btn-reset">Reset</button>
+      </div>
+      <div class="clock"><span id="clock">09:41:12</span><small id="clock-day">Week 3 · Day 2 · GST</small></div>
+    </div>
+  </header>
+
+  <div class="journey">
+    <div class="j-step done"><div class="k">Step 0</div><div class="v">Readiness assessment</div><div class="phase">8 domains scored</div></div>
+    <div class="j-step done"><div class="k">Step 1</div><div class="v">Decision Sprint</div><div class="phase">Outcome: Go</div></div>
+    <div class="j-step done"><div class="k">Step 2</div><div class="v">Engineering Blueprint</div><div class="phase">Signed off</div></div>
+    <div class="j-step now" id="j-now"><div class="k">Step 3 · Now</div><div class="v">Cornerstone Sprint</div><div class="phase">Phase 2 — build iterations <span id="j-pct">54%</span></div></div>
+    <div class="j-step"><div class="k">Step 4</div><div class="v">Scale</div><div class="phase">Foundation reused</div></div>
+  </div>
+
+  <div class="usecase">
+    <span class="u-k">The use case</span>
+    <p>A <b>grounded knowledge assistant</b> for front-line professionals: every answer drawn from the organisation's <b>own verified knowledge</b> — contracts, policies, product data and the regulation that applies — and traceable back to its source. One governed knowledge layer underneath; every future use case reuses it.</p>
+    <div class="u-chips">
+      <span class="tag layer-tag">3 source systems connected</span>
+      <span class="tag layer-tag">EN + AR</span>
+      <span class="tag layer-tag">every answer traceable</span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- ============ column A: the chain ============ -->
+    <div class="col-a">
+      <div class="panel">
+        <div class="p-head"><h2>The chain</h2><div class="meta">every hand-off protected</div></div>
+        <div class="chain" id="chain">
+          <div class="layer" data-layer="4">
+            <div class="l-top"><h3><span class="l-num">L4&nbsp;</span>Orchestration &amp; Client Ownership</h3><span class="l-owner">Samture</span></div>
+            <div class="l-live"><span class="l-dot"></span><span class="l-act" id="act-4">Sprint plan updated after daystart</span><span class="l-count" id="cnt-4">12</span></div>
+          </div>
+          <div class="gate" data-gate="3"><span class="g-chip"><svg viewBox="0 0 10 12"><path d="M2 5V3.5a3 3 0 0 1 6 0V5M1.5 5h7v6h-7z" fill="none" stroke="#22B8B5" stroke-width="1.1"/></svg><span class="g-txt">key-based access</span></span></div>
+          <div class="layer" data-layer="3">
+            <div class="l-top"><h3><span class="l-num">L3&nbsp;</span>AI Execution &amp; Agentic Workflows</h3><span class="l-owner">AI execution partner</span></div>
+            <div class="l-live"><span class="l-dot"></span><span class="l-act" id="act-3">Grounded answer test — batch 7</span><span class="l-count" id="cnt-3">9</span></div>
+          </div>
+          <div class="gate" data-gate="2"><span class="g-chip"><svg viewBox="0 0 10 12"><path d="M2 5V3.5a3 3 0 0 1 6 0V5M1.5 5h7v6h-7z" fill="none" stroke="#22B8B5" stroke-width="1.1"/></svg><span class="g-txt">pseudonymised payload</span></span></div>
+          <div class="layer" data-layer="2">
+            <div class="l-top"><h3><span class="l-num">L2&nbsp;</span>Knowledge &amp; Intelligence</h3><span class="l-owner">Knowledge graph partner</span></div>
+            <div class="l-live"><span class="l-dot"></span><span class="l-act" id="act-2">Ontology iteration 3 in review</span><span class="l-count" id="cnt-2">17</span></div>
+          </div>
+          <div class="gate" data-gate="1"><span class="g-chip"><svg viewBox="0 0 10 12"><path d="M2 5V3.5a3 3 0 0 1 6 0V5M1.5 5h7v6h-7z" fill="none" stroke="#22B8B5" stroke-width="1.1"/></svg><span class="g-txt">AES-256 at rest</span></span></div>
+          <div class="layer" data-layer="1">
+            <div class="l-top"><h3><span class="l-num">L1&nbsp;</span>Trusted Data Foundation</h3><span class="l-owner">Data &amp; security</span></div>
+            <div class="l-live"><span class="l-dot"></span><span class="l-act" id="act-1">Lineage confirmed for source CRM-02</span><span class="l-count" id="cnt-1">14</span></div>
+          </div>
+          <div class="gate" data-gate="0"><span class="g-chip"><svg viewBox="0 0 10 12"><path d="M2 5V3.5a3 3 0 0 1 6 0V5M1.5 5h7v6h-7z" fill="none" stroke="#22B8B5" stroke-width="1.1"/></svg><span class="g-txt">TLS 1.3 in transit</span></span></div>
+          <div class="layer" data-layer="0">
+            <div class="l-top"><h3><span class="l-num">L0&nbsp;</span>Sovereign Infrastructure</h3><span class="l-owner">Infrastructure partner</span></div>
+            <div class="l-live"><span class="l-dot"></span><span class="l-act" id="act-0">Landing zone healthy — UAE region</span><span class="l-count" id="cnt-0">6</span></div>
+          </div>
+          <div class="chain-note"><b>Encrypted Trust Engine.</b> Every hand-off between layers is encrypted, pseudonymised where the context requires it, and unlocked only by client-held keys. The gates above light up as real work passes through them.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ column B: telemetry feed ============ -->
+    <div class="col-b">
+      <div class="panel feed-panel">
+        <div class="p-head"><h2>Telemetry feed</h2><div class="meta" id="feed-meta">select an event for full provenance</div></div>
+        <div class="feed" id="feed"></div>
+        <div class="prov" id="prov">
+          <h4>Provenance — full audit trail</h4>
+          <table>
+            <tr><td>Event</td><td id="pv-title">—</td></tr>
+            <tr><td>Initiated by</td><td id="pv-actor">—</td></tr>
+            <tr><td>Layer</td><td id="pv-layer">—</td></tr>
+            <tr><td>Phase</td><td id="pv-phase">—</td></tr>
+            <tr><td>Contributes to</td><td id="pv-domain">—</td></tr>
+            <tr><td>Trust path</td><td><div class="trustpath" id="pv-trust"></div></td></tr>
+            <tr><td>Logged</td><td id="pv-logged">—</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ column C: readiness, outcomes, models ============ -->
+    <div class="col-c">
+      <div class="panel">
+        <div class="p-head"><h2>AI readiness</h2><div class="meta">Samture Capability Index</div></div>
+        <div class="radar-wrap">
+          <svg id="radar" width="224" height="204" viewBox="0 0 224 204" style="overflow:visible"></svg>
+          <div class="radar-side">
+            <div class="score-hero"><span id="score">64</span><small>%</small></div>
+            <div class="score-label" id="score-verdict">On track to Go</div>
+            <div class="score-note">Eight domains, measured continuously against evidence from the chain — not self-assessment. Semantic Intelligence is the lever the rest inherits from.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="p-head"><h2>Foundation pay-off</h2><div class="meta">per build iteration</div></div>
+        <div class="metrics">
+          <div class="metric">
+            <div class="m-label">Hallucination rate</div>
+            <div class="m-hero"><span class="m-val" id="hall-val">2.3%</span><span class="m-delta" id="hall-delta">▼ 81%</span></div>
+            <svg id="spark-hall"></svg>
+            <div class="m-sub">answers contradicting verified knowledge</div>
+          </div>
+          <div class="metric">
+            <div class="m-label">Tokens per grounded answer</div>
+            <div class="m-hero"><span class="m-val" id="tok-val">3,640</span><span class="m-delta" id="tok-delta">▼ 61%</span></div>
+            <svg id="spark-tok"></svg>
+            <div class="m-sub">semantic layer feeds precision, not bulk context</div>
+          </div>
+          <div class="metrics-foot"><span>The foundation pays itself off: <b>every iteration is cheaper and more truthful than the last.</b></span><span>simulated</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="p-head"><h2>Model garage</h2><div class="meta">swap without rebuilding</div></div>
+        <div class="models">
+          <div class="model-grid" id="model-grid"></div>
+          <div class="model-legend">
+            <span><i style="background:var(--teal-bright)"></i>selected</span>
+            <span><i style="background:rgba(247,245,239,.55)"></i>tested</span>
+            <span><i style="border:1px solid rgba(247,245,239,.4)"></i>candidate</span>
+          </div>
+          <div class="model-detail" id="model-detail"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <div class="panel">
+      <div class="p-head"><h2>Architecture build-out</h2><div class="arch-progress"><span class="meta" id="arch-pct">—</span><span class="ap-bar"><i id="arch-bar" style="width:0%"></i></span></div></div>
+      <div class="arch" id="arch"></div>
+    </div>
+    <div class="panel">
+      <div class="p-head"><h2>The IP inside</h2><div class="meta">Trusted-Production Method™</div></div>
+      <div class="ip" id="ip"></div>
+    </div>
+  </div>
+
+  <div class="rhythm-bar">
+    <span class="r-title">Agile rhythm</span>
+    <span class="r-item"><span class="r-k">Daystarts held</span><b id="r-daystarts">11</b></span>
+    <span class="r-item"><span class="r-k">Sprint reviews</span><b id="r-reviews">2</b></span>
+    <span class="r-item"><span class="r-k">Decisions logged</span><b id="r-decisions">23</b></span>
+    <span class="r-item"><span class="r-k">Activities this sprint</span><b id="r-acts">58</b></span>
+    <span class="r-next" id="r-next">Next: sprint review — Thursday 14:00 GST</span>
+  </div>
+
+  <footer>
+    <span>Samture — the foundation that prevents AI from failing before it scales</span>
+    <span>Demonstration environment · all data simulated · not indexed</span>
+  </footer>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="d-head">
+    <div><div class="d-eyebrow" id="d-eyebrow">—</div><h3 id="d-title">—</h3></div>
+    <button class="d-close" id="d-close" aria-label="Close">✕</button>
+  </div>
+  <div class="d-body" id="d-body"></div>
+</aside>
+
+<script>
+/* =====================================================================
+   Samture Pitwall v1 — simulated live delivery telemetry (client-side)
+   ===================================================================== */
+
+const LOGO_B64 = "CiAgICAgICAgPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIHdpZHRoPSIzMTYyLjE2MjE2MjE2MjE2MjUiIAogICAgICAgIGhlaWdodD0iOTY2Ljc4MzU5MzY5MTY3MDMiIHZpZXdCb3g9IjAgMCAzMTYyLjE2MjE2MjE2MjE2MjUgOTY2Ljc4MzU5MzY5MTY3MDMiPgoJCQkKCQkJPGcgdHJhbnNmb3JtPSJzY2FsZSg4LjEwODEwODEwODEwODEwOSkgdHJhbnNsYXRlKDEwLCAxMCkiPgoJCQkJPGRlZnMgaWQ9IlN2Z2pzRGVmczEwMDEiPjwvZGVmcz48ZyBpZD0iU3ZnanNHMTAwNyIgZmVhdHVyZUtleT0ic3ltYm9sRmVhdHVyZS0wIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjI3MjI2NDUzMjI0ODI2NCwwLDAsMS4yNzIyNjQ1MzIyNDgyNjQsLTE0LjI0OTM2MjUxODUxNTM1NSwtMTMuOTk0OTA5ODU0NzMwOTAzKSIgZmlsbD0iIzIyYjhiNSI+PHBhdGggeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBkPSJNMjkuNSwyNS41YzIuNSwwLDQuNi0yLjEsNC42LTQuNnMtMi4xLTQuNi00LjYtNC42Yy0yLjUsMC00LjYsMi4xLTQuNiw0LjZTMjcsMjUuNSwyOS41LDI1LjV6IE0yNyw1OCAgYzAsMC43LDAuNiwxLjMsMS4zLDEuM2MwLjcsMCwxLjMtMC42LDEuMy0xLjNzLTAuNi0xLjMtMS4zLTEuM0MyNy42LDU2LjcsMjcsNTcuMywyNyw1OHogTTM2LjIsMzEuM2MxLjEsMCwxLjktMC45LDEuOS0xLjkgIGMwLTEuMS0wLjktMS45LTEuOS0xLjljLTEuMSwwLTEuOSwwLjktMS45LDEuOUMzNC4zLDMwLjQsMzUuMSwzMS4zLDM2LjIsMzEuM3ogTTIxLjEsNDguNmMyLjUsMCw0LjYtMi4xLDQuNi00LjYgIGMwLTIuNS0yLjEtNC42LTQuNi00LjZzLTQuNiwyLjEtNC42LDQuNkMxNi42LDQ2LjUsMTguNiw0OC42LDIxLjEsNDguNnogTTE0LjUsMzcuOGMxLjEsMCwxLjktMC45LDEuOS0xLjljMC0xLjEtMC45LTEuOS0xLjktMS45ICBjLTEuMSwwLTEuOSwwLjktMS45LDEuOUMxMi42LDM3LDEzLjQsMzcuOCwxNC41LDM3Ljh6IE0xMy44LDQyYzAtMC43LTAuNi0xLjMtMS4zLTEuM2MtMC43LDAtMS4zLDAuNi0xLjMsMS4zczAuNiwxLjMsMS4zLDEuMyAgQzEzLjIsNDMuMywxMy44LDQyLjcsMTMuOCw0MnogTTE5LjksMzEuMmMxLjgsMCwzLjItMS40LDMuMi0zLjJzLTEuNC0zLjItMy4yLTMuMmMtMS44LDAtMy4yLDEuNC0zLjIsMy4yUzE4LjEsMzEuMiwxOS45LDMxLjJ6ICAgTTU4LjgsMTMuNmMwLjcsMCwxLjMtMC42LDEuMy0xLjNjMC0wLjctMC42LTEuMy0xLjMtMS4zYy0wLjcsMC0xLjMsMC42LTEuMywxLjNDNTcuNSwxMyw1OC4xLDEzLjYsNTguOCwxMy42eiBNMjMuOCw1Ny41ICBjMC0zLjEtMi41LTUuNi01LjYtNS42Yy0zLjEsMC01LjYsMi41LTUuNiw1LjZzMi41LDUuNiw1LjYsNS42QzIxLjMsNjMuMSwyMy44LDYwLjYsMjMuOCw1Ny41eiBNNzkuOSwzMy45YzIuNSwwLDQuNi0yLjEsNC42LTQuNiAgcy0yLjEtNC42LTQuNi00LjZzLTQuNiwyLjEtNC42LDQuNlM3Ny4zLDMzLjksNzkuOSwzMy45eiBNNjkuNiw2NS41YzAsMS44LDEuNCwzLjIsMy4yLDMuMmMxLjgsMCwzLjItMS40LDMuMi0zLjJzLTEuNC0zLjItMy4yLTMuMiAgQzcxLDYyLjMsNjkuNiw2My43LDY5LjYsNjUuNXogTTcyLjgsMjIuOWMxLjgsMCwzLjItMS40LDMuMi0zLjJjMC0xLjgtMS40LTMuMi0zLjItMy4yYy0xLjgsMC0zLjIsMS40LTMuMiwzLjIgIEM2OS42LDIxLjUsNzEsMjIuOSw3Mi44LDIyLjl6IE02NS43LDMxLjJjMS44LDAsMy4yLTEuNCwzLjItMy4ycy0xLjQtMy4yLTMuMi0zLjJjLTEuOCwwLTMuMiwxLjQtMy4yLDMuMlM2My45LDMxLjIsNjUuNywzMS4yeiAgIE03Ny4yLDQyLjVjMCwzLjEsMi41LDUuNiw1LjYsNS42YzMuMSwwLDUuNi0yLjUsNS42LTUuNnMtMi41LTUuNi01LjYtNS42Qzc5LjcsMzYuOSw3Ny4yLDM5LjQsNzcuMiw0Mi41eiBNNzQsNDIgIGMwLTAuNy0wLjYtMS4zLTEuMy0xLjNjLTAuNywwLTEuMywwLjYtMS4zLDEuM3MwLjYsMS4zLDEuMywxLjNDNzMuNCw0My4zLDc0LDQyLjcsNzQsNDJ6IE02NC44LDE2LjFjMS4xLDAsMS45LTAuOSwxLjktMS45ICBzLTAuOS0xLjktMS45LTEuOWMtMS4xLDAtMS45LDAuOS0xLjksMS45UzYzLjgsMTYuMSw2NC44LDE2LjF6IE03MC44LDM3LjhjMS4xLDAsMS45LTAuOSwxLjktMS45YzAtMS4xLTAuOS0xLjktMS45LTEuOSAgcy0xLjksMC45LTEuOSwxLjlDNjguOSwzNyw2OS44LDM3LjgsNzAuOCwzNy44eiBNMzEuNCwzNC41YzAtMS44LTEuNC0zLjItMy4yLTMuMmMtMS44LDAtMy4yLDEuNC0zLjIsMy4yczEuNCwzLjIsMy4yLDMuMiAgQzMwLDM3LjcsMzEuNCwzNi4zLDMxLjQsMzQuNXogTTY0LjgsNjguN2MtMS4xLDAtMS45LDAuOS0xLjksMS45YzAsMS4xLDAuOSwxLjksMS45LDEuOWMxLjEsMCwxLjktMC45LDEuOS0xLjkgIEM2Ni43LDY5LjYsNjUuOSw2OC43LDY0LjgsNjguN3ogTTU4LjMsNzYuNGMtMy4xLDAtNS42LDIuNS01LjYsNS42czIuNSw1LjYsNS42LDUuNmMzLjEsMCw1LjYtMi41LDUuNi01LjZTNjEuNCw3Ni40LDU4LjMsNzYuNHogICBNNzEuNSw3NC41Yy0yLjUsMC00LjYsMi4xLTQuNiw0LjZzMi4xLDQuNiw0LjYsNC42YzIuNSwwLDQuNi0yLjEsNC42LTQuNlM3NCw3NC41LDcxLjUsNzQuNXogTTU3LjUsNzIuNWMwLDAuNywwLjYsMS4zLDEuMywxLjMgIGMwLjcsMCwxLjMtMC42LDEuMy0xLjNjMC0wLjctMC42LTEuMy0xLjMtMS4zQzU4LjEsNzEuMyw1Ny41LDcxLjgsNTcuNSw3Mi41eiBNODguNSw1Ni43Yy0wLjcsMC0xLjMsMC42LTEuMywxLjNzMC42LDEuMywxLjMsMS4zICBjMC43LDAsMS4zLTAuNiwxLjMtMS4zUzg5LjEsNTYuNyw4OC41LDU2Ljd6IE04Ni41LDYyLjJjLTEuMSwwLTEuOSwwLjktMS45LDEuOWMwLDEuMSwwLjksMS45LDEuOSwxLjljMS4xLDAsMS45LTAuOSwxLjktMS45ICBDODguNCw2Myw4Ny42LDYyLjIsODYuNSw2Mi4yeiBNNTYuMiwyNS41YzIuNSwwLDQuNi0yLjEsNC42LTQuNnMtMi4xLTQuNi00LjYtNC42cy00LjYsMi4xLTQuNiw0LjZTNTMuNywyNS41LDU2LjIsMjUuNXogICBNNzkuOSw1MS40Yy0yLjUsMC00LjYsMi4xLTQuNiw0LjZjMCwyLjUsMi4xLDQuNiw0LjYsNC42czQuNi0yLjEsNC42LTQuNkM4NC40LDUzLjUsODIuNCw1MS40LDc5LjksNTEuNHogTTIxLjEsNjYuMSAgYy0yLjUsMC00LjYsMi4xLTQuNiw0LjZzMi4xLDQuNiw0LjYsNC42czQuNi0yLjEsNC42LTQuNlMyMy43LDY2LjEsMjEuMSw2Ni4xeiBNODEuMSw2OC44Yy0xLjgsMC0zLjIsMS40LTMuMiwzLjJzMS40LDMuMiwzLjIsMy4yICBjMS44LDAsMy4yLTEuNCwzLjItMy4yUzgyLjksNjguOCw4MS4xLDY4Ljh6IE0zMC4yLDYyLjJjLTEuMSwwLTEuOSwwLjktMS45LDEuOWMwLDEuMSwwLjksMS45LDEuOSwxLjlzMS45LTAuOSwxLjktMS45ICBDMzIuMSw2MywzMS4yLDYyLjIsMzAuMiw2Mi4yeiBNMzUuMyw2OC44Yy0xLjgsMC0zLjIsMS40LTMuMiwzLjJzMS40LDMuMiwzLjIsMy4yYzEuOCwwLDMuMi0xLjQsMy4yLTMuMlMzNy4xLDY4LjgsMzUuMyw2OC44eiAgIE0zNi4yLDgzLjljLTEuMSwwLTEuOSwwLjktMS45LDEuOXMwLjksMS45LDEuOSwxLjljMS4xLDAsMS45LTAuOSwxLjktMS45UzM3LjIsODMuOSwzNi4yLDgzLjl6IE0yOC4yLDc3LjFjLTEuOCwwLTMuMiwxLjQtMy4yLDMuMiAgYzAsMS44LDEuNCwzLjIsMy4yLDMuMmMxLjgsMCwzLjItMS40LDMuMi0zLjJDMzEuNCw3OC41LDMwLDc3LjEsMjguMiw3Ny4xeiBNNDEsMjcuNWMwLDAuNywwLjYsMS4zLDEuMywxLjNjMC43LDAsMS4zLTAuNiwxLjMtMS4zICBjMC0wLjctMC42LTEuMy0xLjMtMS4zQzQxLjUsMjYuMiw0MSwyNi44LDQxLDI3LjV6IE00OC4zLDE3LjljMC0zLjEtMi41LTUuNi01LjYtNS42Yy0zLjEsMC01LjYsMi41LTUuNiw1LjZzMi41LDUuNiw1LjYsNS42ICBDNDUuOCwyMy42LDQ4LjMsMjEuMSw0OC4zLDE3Ljl6IE00Mi4yLDg2LjRjLTAuNywwLTEuMywwLjYtMS4zLDEuM2MwLDAuNywwLjYsMS4zLDEuMywxLjNjMC43LDAsMS4zLTAuNiwxLjMtMS4zICBDNDMuNSw4Nyw0Mi45LDg2LjQsNDIuMiw4Ni40eiBNNDQuOCw3NC41Yy0yLjUsMC00LjYsMi4xLTQuNiw0LjZzMi4xLDQuNiw0LjYsNC42czQuNi0yLjEsNC42LTQuNlM0Ny4zLDc0LjUsNDQuOCw3NC41eiI+PC9wYXRoPjwvZz48ZyBpZD0iU3ZnanNHMTAwOCIgZmVhdHVyZUtleT0ibmFtZUZlYXR1cmUtMCIgdHJhbnNmb3JtPSJtYXRyaXgoMS45NDUxNDExNzc2Njc1ODUsMCwwLDEuOTQ1MTQxMTc3NjY3NTg1LDExNy4zMjE2MDg1ODg5NTQ2NSw3Ljg2MTg3ODkyNjY1NTgwOSkiIGZpbGw9IiNmN2Y1ZWYiPjxwYXRoIGQ9Ik0xNC40NjI4OTEgMTAuMzYxMzI4IGMtMC4yNTM5MDYgLTAuMTIzNzAxIC0wLjU4OTE2MSAtMC4yNjM3MiAtMS4wMDU4MyAtMC40MTk5NyBzLTAuODg4NjcyIC0wLjMwNDM2NSAtMS40MTYwMTYgLTAuNDQ0MzM2IHMtMS4xMDAyNjQgLTAuMjU3MTU4IC0xLjcxODc1IC0wLjM1MTU2MiBzLTEuMjUzMjUyIC0wLjE0MTYwMiAtMS45MDQyOTcgLTAuMTQxNjAyIGMtMC41MjA4MyAwIC0wLjk2NTE2NiAwLjAxNjI3OSAtMS4zMzMwMDggMC4wNDg4Mjggcy0wLjY3NzA5IDAuMDc0ODYzIC0wLjkyNzc0NCAwLjEyNjk0MyBzLTAuNDQ5MjE5IDAuMTEyMzA1IC0wLjU5NTcwMyAwLjE4MDY2NCBzLTAuMjU4Nzg5IDAuMTM4MzUgLTAuMzM2OTE0IDAuMjA5OTYxIHMtMC4xMjg1ODQgMC4xNDMyMjMgLTAuMTUxMzY3IDAuMjE0ODM0IHMtMC4wMzQxOCAwLjEzNjcxOSAtMC4wMzQxOCAwLjE5NTMxMyBjMCAwLjE5NTMxMyAwLjA5NzY1NiAwLjM2NjIxMSAwLjI5Mjk2OSAwLjUxMjY5NSBzMC40NjIyMzYgMC4yNzY2ODkgMC44MDA3ODEgMC4zOTA2MjUgczAuNzMyNDIyIDAuMjIxMzU3IDEuMTgxNjQxIDAuMzIyMjY2IHMwLjkyNjEwNCAwLjIwNTA3OCAxLjQzMDY2NCAwLjMxMjUgczEuMDI1MzkxIDAuMjI0NjA5IDEuNTYyNSAwLjM1MTU2MyBzMS4wNTc5MzkgMC4yNzUwNjggMS41NjI1IDAuNDQ0MzM2IHMwLjk4MTQ0NSAwLjM2NjIxMSAxLjQzMDY2NCAwLjU5MDgyIHMwLjg0MzA5NiAwLjQ4NjY1IDEuMTgxNjQxIDAuNzg2MTMzIHMwLjYwNTQ2OSAwLjY0NDUzMSAwLjgwMDc4MSAxLjAzNTE1NiBzMC4yOTI5NjkgMC44MzY1OTIgMC4yOTI5NjkgMS4zMzc4OTEgYzAgMC42NDQ1MzEgLTAuMTEzOTM2IDEuMTk3OTIgLTAuMzQxNzk3IDEuNjYwMTU2IHMtMC41MzIyMjcgMC44NTI4NjEgLTAuOTEzMDg2IDEuMTcxODc1IHMtMC44MjE5NDMgMC41NzQ1NTEgLTEuMzIzMjQyIDAuNzY2NjExIHMtMS4wMjcwMTIgMC4zNDAxNzYgLTEuNTc3MTM5IDAuNDQ0MzQ2IHMtMS4xMDY3NjggMC4xNzI1MjkgLTEuNjY5OTIyIDAuMjA1MDc4IHMtMS4wOTg2MzMgMC4wNDg4MjggLTEuNjA2NDQ1IDAuMDQ4ODI4IGMtMS4zMjgxMjUgMCAtMi41NTY5NjMgLTAuMTA5MDUzIC0zLjY4NjUyMyAtMC4zMjcxNDggcy0yLjEyNzI4NSAtMC40ODk5MDIgLTIuOTkzMTc0IC0wLjgxNTQyIGwwIC0zLjIwMzEyNSBjMC44OTE5MjQgMC40OTQ3OTUgMS45MDkxOCAwLjg4MjE2OCAzLjA1MTc1OCAxLjE2MjExOSBzMi4zNjQ5MTIgMC40MTk5MjIgMy42NjY5OTIgMC40MTk5MjIgYzAuNzY4MjMyIDAgMS4zOTQ4NjMgLTAuMDQwNjkzIDEuODc5ODkzIC0wLjEyMjA3IHMwLjg2NDI1OCAtMC4xODU1NDcgMS4xMzc2OTUgLTAuMzEyNSBzMC40NTg5ODQgLTAuMjY1MzAzIDAuNTU2NjQxIC0wLjQxNTAzOSBzMC4xNDY0ODQgLTAuMjkyOTY5IDAuMTQ2NDg0IC0wLjQyOTY4NyBjMCAtMC4yMTQ4NDQgLTAuMDk3NjU2IC0wLjQwMjAyMSAtMC4yOTI5NjkgLTAuNTYxNTIzIHMtMC40NjIyMzYgLTAuMjk5NDczIC0wLjgwMDc4MSAtMC40MTk5MTIgcy0wLjczMjQyMiAtMC4yMzExMTMgLTEuMTgxNjQxIC0wLjMzMjAyMSBzLTAuOTI2MTA0IC0wLjIwMTgxNiAtMS40MzA2NjQgLTAuMzAyNzI1IHMtMS4wMjM3NyAtMC4yMDk5NjEgLTEuNTU3NjI3IC0wLjMyNzE0OCBzLTEuMDUzMDY2IC0wLjI1NTUzNyAtMS41NTc2MjcgLTAuNDE1MDM5IHMtMC45ODE0NDUgLTAuMzQ1MDQ5IC0xLjQzMDY2NCAtMC41NTY2NDEgcy0wLjg0MzA5NiAtMC40NjIyNDYgLTEuMTgxNjQxIC0wLjc1MTk2MyBzLTAuNjA1NDY5IC0wLjYyNSAtMC44MDA3ODEgLTEuMDA1ODU5IHMtMC4yOTI5NjkgLTAuODIxOTQzIC0wLjI5Mjk2OSAtMS4zMjMyNDIgYzAgLTAuNTkyNDUxIDAuMTA0MTcgLTEuMTAzNTE2IDAuMzEyNSAtMS41MzMyMDMgczAuNDg5OTAyIC0wLjc5NTg5OCAwLjg0NDcxNyAtMS4wOTg2MzMgczAuNzY0OTcxIC0wLjU0ODUwNiAxLjIzMDQ2OSAtMC43MzczMDUgczAuOTU1NDEgLTAuMzM1MjgzIDEuNDY5NzM2IC0wLjQzOTQ1MyBzMS4wMzUxNTYgLTAuMTc1NzgxIDEuNTYyNSAtMC4yMTQ4NDQgczEuMDI4NjQzIC0wLjA1ODU5NCAxLjUwMzkwNiAtMC4wNTg1OTQgYzAuNTIwODMgMCAxLjA1NjMwOSAwLjAyNjA0NSAxLjYwNjQzNiAwLjA3ODEyNSBzMS4wOTIxMTkgMC4xMjUzMjIgMS42MjU5NzcgMC4yMTk3MjcgczEuMDQ5ODA1IDAuMjAzNDU3IDEuNTQ3ODUyIDAuMzI3MTU4IHMwLjk1ODY2MiAwLjI1MzkwNiAxLjM4MTgzNiAwLjM5MDYyNSBsMCAzLjEwNTQ2OSB6IE0yOS43ODUxNTYgMTcuNDYwOTM4IGwtNy40ODA0NjkgMCBsLTEuMjU5NzY2IDIuNTM5MDYzIGwtNC4wNDI5NjkgMCBsNy4wMjE0ODQgLTEzLjQxNzk2OSBsNC4wNDI5NjkgMCBsNy4wMjE0ODQgMTMuNDE3OTY5IGwtNC4wNDI5NjkgMCB6IE0yMy42MDM1MTYgMTQuODQzNzUgbDQuOTAyMzQ0IDAgbC0yLjQ0MTQwNiAtNC45NDE0MDYgeiBNNTQuMzQ1NzAzIDIwIGwwIC05LjQyMzgyOCBsLTQuOTgwNDY5IDkuNDIzODI4IGwtMy40NzY1NjIgMCBsLTQuOTgwNDY5IC05LjQyMzgyOCBsMCA5LjQyMzgyOCBsLTMuNjIzMDQ3IDAgbDAgLTEzLjQxNzk2OSBsNC45MjE4NzUgMCBsNS40MTk5MjIgMTAuMTU2MjUgbDUuNDE5OTIyIC0xMC4xNTYyNSBsNC45MDIzNDQgMCBsMCAxMy40MTc5NjkgbC0zLjYwMzUxNiAwIHogTTY5LjY2Nzk2OSA5LjUwMTk1MyBsMCAxMC40OTgwNDcgbC0zLjYyMzA0NyAwIGwwIC0xMC40OTgwNDcgbC01LjY5MzM1OSAwIGwwIC0yLjkxOTkyMiBsMTUuMDE5NTMxIDAgbDAgMi45MTk5MjIgbC01LjcwMzEyNSAwIHogTTkzLjYwMzUxNiAxNS40Nzg1MTYgYzAgMC42NzA1NzYgLTAuMTY1OTg3IDEuMzAyMDkgLTAuNDk4MDE5IDEuODk0NTQxIHMtMC44MzAwNzggMS4xMTAwMjkgLTEuNDk0MTQxIDEuNTUyNzM0IHMtMS40OTI1MSAwLjc5MjYzNyAtMi40ODUzNTIgMS4wNDk3OTUgcy0yLjE1MzMyIDAuMzg1NzQyIC0zLjQ4MTQ0NSAwLjM4NTc0MiBzLTIuNDkxODY1IC0wLjEyODU4NCAtMy40OTEyMTEgLTAuMzg1NzQyIHMtMS44MzEwNTUgLTAuNjA3MDkgLTIuNDk1MTE3IC0xLjA0OTc5NSBzLTEuMTYyMTA5IC0wLjk2MDI4MyAtMS40OTQxNDEgLTEuNTUyNzM0IHMtMC40OTgwNDcgLTEuMjIzOTY1IC0wLjQ5ODA0NyAtMS44OTQ1NDEgbDAgLTguODk2NDg0IGwzLjYxMzI4MSAwIGwwIDcuNTk3NjU2IGMwIDAuNDQ5MjE5IDAuMDU2OTYzIDAuODc0MDIzIDAuMTcwODk4IDEuMjc0NDE0IHMwLjMyODc3OSAwLjc1MDMyMiAwLjY0NDUzMSAxLjA0OTgwNSBzMC43NTg0NTcgMC41MzcxMDkgMS4zMjgxMTUgMC43MTI4OTEgczEuMzEwMjE1IDAuMjYzNjcyIDIuMjIxNjcgMC4yNjM2NzIgYzAuOTA0OTUxIDAgMS42NDA2MjUgLTAuMDg3ODkxIDIuMjA3MDMxIC0wLjI2MzY3MiBzMS4wMDc0OSAtMC40MTM0MDggMS4zMjMyNDIgLTAuNzEyODkxIHMwLjUyODk2NSAtMC42NDk0MTQgMC42Mzk2MzkgLTEuMDQ5ODA1IHMwLjE2NjAxNiAtMC44MjUxOTUgMC4xNjYwMTYgLTEuMjc0NDE0IGwwIC03LjU5NzY1NiBsMy42MjMwNDcgMCBsMCA4Ljg5NjQ4NCBsMCAwIHogTTEwMS4zMjgxMjUgMjAgbC0zLjYyMzA0NyAwIGwwIC0xMy40MTc5NjkgbDkuMDgyMDMxIDAgYzAuOTc2NTYzIDAgMS44MDUwMSAwLjEwMDkwOCAyLjQ4NTM1MiAwLjMwMjczNCBzMS4yMzM3MyAwLjQ4ODI4MSAxLjY2MDE2NiAwLjg1OTM3NSBzMC43MzU2ODQgMC44MTg2ODIgMC45Mjc3NDQgMS4zNDI3NzMgczAuMjg4MDg2IDEuMTA4Mzk4IDAuMjg4MDg2IDEuNzUyOTMgYzAgMC41NjY0MDYgLTAuMDc5NzU2IDEuMDYxMjAxIC0wLjIzOTI1OCAxLjQ4NDM3NSBzLTAuMzc0MzQ2IDAuNzg2MTMzIC0wLjY0NDUzMSAxLjA4ODg2NyBzLTAuNTg0MzE2IDAuNTU4MjcxIC0wLjk0MjM5MyAwLjc2NjYwMiBzLTAuNzM1Njg0IDAuMzgwODU5IC0xLjEzMjgyMiAwLjUxNzU3OCBsNC4zOTQ1MzEgNS4zMDI3MzQgbC00LjIzODI4MSAwIGwtNC4wNjI1IC00Ljk0MTQwNiBsLTMuOTU1MDc4IDAgbDAgNC45NDE0MDYgeiBNMTA4LjQ4NjMyOCAxMC44MjAzMTMgYzAgLTAuMjYwNDIgLTAuMDM0MTggLTAuNDgxNzM5IC0wLjEwMjUzOSAtMC42NjQwMzQgcy0wLjE4NzE3OCAtMC4zMzA0MSAtMC4zNTY0NDUgLTAuNDQ0MzQ2IHMtMC4zOTU1MDggLTAuMTk2OTQzIC0wLjY3ODcxMSAtMC4yNDkwMjMgcy0wLjYzNjM5NiAtMC4wNzgxMjUgLTEuMDU5NTcgLTAuMDc4MTI1IGwtNC45NjA5MzcgMCBsMCAyLjg3MTA5NCBsNC45NjA5MzggMCBjMC40MjMxNzQgMCAwLjc3NjM2NyAtMC4wMjYwNDUgMS4wNTk1NyAtMC4wNzgxMjUgczAuNTA5NDQzIC0wLjEzNTA4OCAwLjY3ODcxMSAtMC4yNDkwMjMgczAuMjg4MDg2IC0wLjI2MjA1MSAwLjM1NjQ0NSAtMC40NDQzNDYgczAuMTAyNTM5IC0wLjQwMzY1MiAwLjEwMjUzOSAtMC42NjQwNzIgeiBNMTE2LjE4MTY0IDIwIGwwIC0xMy40MTc5NjkgbDEzLjU4Mzk4NCAwIGwwIDIuODYxMzI4IGwtOS44NjMyODEgMCBsMCAyLjIxNjc5NyBsOS4zNTU0NjkgMCBsMCAyLjg2MTMyOCBsLTkuMzU1NDY5IDAgbDAgMi42MTcxODggbDEwIDAgbDAgMi44NjEzMjggbC0xMy43MjA3MDMgMCB6Ij48L3BhdGg+PC9nPjxnIGlkPSJTdmdqc0cxMDA5IiBmZWF0dXJlS2V5PSJzbG9nYW5GZWF0dXJlLTAiIHRyYW5zZm9ybT0ibWF0cml4KDAuODQzNTk3MDkxNTEwNTc2OSwwLDAsMC44NDM1OTcwOTE1MTA1NzY5LDExOS44NjUwMjQ1OTQwODEsNjIuMDczMzk0MDYzNjMwODUpIiBmaWxsPSIjZjdmNWVmIj48cGF0aCBkPSJNMC4xNiA4IGwwIC0yIGw2LjggMCBsMCAyIGwtMi4zIDAgbDAgMTIgbC0yLjIgMCBsMCAtMTIgbC0yLjMgMCB6IE0xNC43NiAyMCBsLTIuMjQgMCBjLTAuMTIgLTAuMzYgLTAuMiAtMC41OCAtMC4yIC0xLjcyIGwwIC0yLjIgYzAgLTEuMyAtMC40NCAtMS43OCAtMS40NCAtMS43OCBsLTAuNzYgMCBsMCA1LjcgbC0yLjIgMCBsMCAtMTQgbDMuMzIgMCBjMi4yOCAwIDMuMjYgMS4wNiAzLjI2IDMuMjIgbDAgMS4xIGMwIDEuNDQgLTAuNDYgMi4zNiAtMS40NCAyLjgyIGwwIDAuMDQgYzEuMSAwLjQ2IDEuNDYgMS41IDEuNDYgMi45NiBsMCAyLjE2IGMwIDAuNjggMC4wMiAxLjE4IDAuMjQgMS43IHogTTExLjE4IDggbC0xLjA2IDAgbDAgNC4zIGwwLjg2IDAgYzAuODIgMCAxLjMyIC0wLjM2IDEuMzIgLTEuNDggbDAgLTEuMzggYzAgLTEgLTAuMzQgLTEuNDQgLTEuMTIgLTEuNDQgeiBNMTUuODYgNiBsMi4yIDAgbDAgMTAuOCBjMCAxIDAuNDQgMS4zNiAxLjE0IDEuMzYgczEuMTQgLTAuMzYgMS4xNCAtMS4zNiBsMCAtMTAuOCBsMi4wOCAwIGwwIDEwLjY2IGMwIDIuMjQgLTEuMTIgMy41MiAtMy4yOCAzLjUyIHMtMy4yOCAtMS4yOCAtMy4yOCAtMy41MiBsMCAtMTAuNjYgeiBNMjMuNjQgOS4zNiBjMCAtMi4yNCAxLjEgLTMuNTIgMy4yNCAtMy41MiBzMy4yNCAxLjI4IDMuMjQgMy41MiBsMCAwLjQ0IGwtMi4wOCAwIGwwIC0wLjU4IGMwIC0xIC0wLjQgLTEuMzggLTEuMSAtMS4zOCBzLTEuMSAwLjM4IC0xLjEgMS4zOCBjMCAxLjAyIDAuNDQgMS43OCAxLjg4IDMuMDQgYzEuODQgMS42MiAyLjQyIDIuNzggMi40MiA0LjM4IGMwIDIuMjQgLTEuMTIgMy41MiAtMy4yOCAzLjUyIHMtMy4yOCAtMS4yOCAtMy4yOCAtMy41MiBsMCAtMC44NiBsMi4wOCAwIGwwIDEgYzAgMSAwLjQ0IDEuMzYgMS4xNCAxLjM2IHMxLjE0IC0wLjM2IDEuMTQgLTEuMzYgYzAgLTEuMDIgLTAuNDQgLTEuNzggLTEuODggLTMuMDQgYy0xLjg0IC0xLjYyIC0yLjQyIC0yLjc4IC0yLjQyIC00LjM4IHogTTMwLjc2IDggbDAgLTIgbDYuOCAwIGwwIDIgbC0yLjMgMCBsMCAxMiBsLTIuMiAwIGwwIC0xMiBsLTIuMyAwIHogTTQwLjcyIDggbDAgMy45IGwzLjAyIDAgbDAgMiBsLTMuMDIgMCBsMCA0LjEgbDMuOCAwIGwwIDIgbC02IDAgbDAgLTE0IGw2IDAgbDAgMiBsLTMuOCAwIHogTTQ1Ljg4IDIwIGwwIC0xNCBsMy40OCAwIGMyLjIgMCAzLjI4IDEuMjIgMy4yOCAzLjQ2IGwwIDcuMDggYzAgMi4yNCAtMS4wOCAzLjQ2IC0zLjI4IDMuNDYgbC0zLjQ4IDAgeiBNNDkuMzIgOCBsLTEuMjQgMCBsMCAxMCBsMS4yNCAwIGMwLjcgMCAxLjEyIC0wLjM2IDEuMTIgLTEuMzYgbDAgLTcuMjggYzAgLTEgLTAuNDIgLTEuMzYgLTEuMTIgLTEuMzYgeiBNNjIuMTYgMjAgbC0yLjE0IC01LjU4IGwtMC42OCAxLjI4IGwwIDQuMyBsLTIuMiAwIGwwIC0xNCBsMi4yIDAgbDAgNi4wNiBsMC4wNCAwIGwyLjg0IC02LjA2IGwyLjIgMCBsLTMuMDYgNi4yNCBsMy4wNiA3Ljc2IGwtMi4yNiAwIHogTTcwLjEyIDIwIGwtMi43IC0xMC4xNCBsLTAuMDQgMCBsMCAxMC4xNCBsLTEuOTggMCBsMCAtMTQgbDIuNzYgMCBsMi4yMiA4LjM4IGwwLjA0IDAgbDAgLTguMzggbDEuOTYgMCBsMCAxNCBsLTIuMjYgMCB6IE03NS45OCA5LjIyIGwwIDcuNTYgYzAgMSAwLjQ0IDEuMzggMS4xNCAxLjM4IHMxLjE0IC0wLjM4IDEuMTQgLTEuMzggbDAgLTcuNTYgYzAgLTEgLTAuNDQgLTEuMzggLTEuMTQgLTEuMzggcy0xLjE0IDAuMzggLTEuMTQgMS4zOCB6IE03My43OCAxNi42NCBsMCAtNy4yOCBjMCAtMi4yNCAxLjE4IC0zLjUyIDMuMzQgLTMuNTIgczMuMzQgMS4yOCAzLjM0IDMuNTIgbDAgNy4yOCBjMCAyLjI0IC0xLjE4IDMuNTIgLTMuMzQgMy41MiBzLTMuMzQgLTEuMjggLTMuMzQgLTMuNTIgeiBNODcuNTYgMjAgbC0wLjc4IC03LjQ2IGwtMC4wNCAwIGwtMC43OCA3LjQ2IGwtMy4wMiAwIGwtMS41NiAtMTQgbDIuMTQgMCBsMS4xNiAxMS4wNCBsMC4wNCAwIGwxLjA0IC0xMS4wNCBsMi4xMiAwIGwxLjA4IDExLjEyIGwwLjA0IDAgbDEuMTIgLTExLjEyIGwxLjkyIDAgbC0xLjU2IDE0IGwtMi45MiAwIHogTTkzLjE0IDIwIGwwIC0xNCBsMi4yIDAgbDAgMTIgbDMuNjIgMCBsMCAyIGwtNS44MiAwIHogTTEwMi4xMiA4IGwwIDMuOSBsMy4wMiAwIGwwIDIgbC0zLjAyIDAgbDAgNC4xIGwzLjggMCBsMCAyIGwtNiAwIGwwIC0xNCBsNiAwIGwwIDIgbC0zLjggMCB6IE0xMDcuMjggMjAgbDAgLTE0IGwzLjQ4IDAgYzIuMiAwIDMuMjggMS4yMiAzLjI4IDMuNDYgbDAgNy4wOCBjMCAyLjI0IC0xLjA4IDMuNDYgLTMuMjggMy40NiBsLTMuNDggMCB6IE0xMTAuNzIgOCBsLTEuMjQgMCBsMCAxMCBsMS4yNCAwIGMwLjcgMCAxLjEyIC0wLjM2IDEuMTIgLTEuMzYgbDAgLTcuMjggYzAgLTEgLTAuNDIgLTEuMzYgLTEuMTIgLTEuMzYgeiBNMTE4Ljc0IDE0LjIgbDAgLTIgbDMuMDggMCBsMCA0LjQ0IGMwIDIuMjQgLTEuMTIgMy41MiAtMy4yOCAzLjUyIHMtMy4yOCAtMS4yOCAtMy4yOCAtMy41MiBsMCAtNy4yOCBjMCAtMi4yNCAxLjEyIC0zLjUyIDMuMjggLTMuNTIgczMuMjggMS4yOCAzLjI4IDMuNTIgbDAgMS4zNiBsLTIuMDggMCBsMCAtMS41IGMwIC0xIC0wLjQ0IC0xLjM4IC0xLjE0IC0xLjM4IHMtMS4xNCAwLjM4IC0xLjE0IDEuMzggbDAgNy41NiBjMCAxIDAuNDQgMS4zNiAxLjE0IDEuMzYgczEuMTQgLTAuMzYgMS4xNCAtMS4zNiBsMCAtMi41OCBsLTEgMCB6IE0xMjUuNDQgOCBsMCAzLjkgbDMuMDIgMCBsMCAyIGwtMy4wMiAwIGwwIDQuMSBsMy44IDAgbDAgMiBsLTYgMCBsMCAtMTQgbDYgMCBsMCAyIGwtMy44IDAgeiBNMTMzLjcyIDE1LjU0IGMwIC0xLjQyIDAuNDQgLTIuNDQgMS41MiAtMi45MiBsMCAtMC4wNCBjLTEuMDQgLTAuNDQgLTEuNTIgLTEuMzYgLTEuNTIgLTIuODYgbDAgLTAuMjYgYzAgLTIuMjQgMS4wOCAtMy40NiAzLjI4IC0zLjQ2IGwyLjUyIDAgbDAgMiBsLTIuNDggMCBjLTAuNyAwIC0xLjEyIDAuMzYgLTEuMTIgMS4zNiBsMCAwLjg2IGMwIDEuMTIgMC41IDEuNDggMS4zMiAxLjQ4IGwwLjk2IDAgbDAgLTEuNTYgbDIuMiAwIGwwIDEuNTYgbDAuNTggMCBsMCAyIGwtMC41OCAwIGwwIDQuNiBjMCAwLjY4IDAuMDIgMS4xOCAwLjI0IDEuNyBsLTIuMjQgMCBjLTAuMSAtMC4yOCAtMC4xNiAtMC40OCAtMC4yIC0xLjEgbC0wLjA0IDAgYy0wLjM4IDAuODIgLTEuMDIgMS4yNiAtMiAxLjI2IGMtMS42MiAwIC0yLjQ0IC0xLjE0IC0yLjQ0IC0zLjIgbDAgLTEuNDIgeiBNMTM1LjkyIDE2Ljc4IGMwIDEgMC40NCAxLjM4IDEuMTQgMS4zOCBjMC42NiAwIDEuMSAtMC4zNCAxLjE0IC0xLjIyIGwwIC0zLjI0IGwtMC44NCAwIGMtMSAwIC0xLjQ0IDAuNDggLTEuNDQgMS43OCBsMCAxLjMgeiBNMTQ5Ljk2IDYgbDIuMjQgMTQgbC0yLjIyIDAgbC0wLjM4IC0yLjU0IGwtMi43IDAgbC0wLjM4IDIuNTQgbC0yLjAyIDAgbDIuMjQgLTE0IGwzLjIyIDAgeiBNMTQ4LjIyIDguNDggbC0xLjA0IDcuMDggbDIuMTIgMCBsLTEuMDQgLTcuMDggbC0wLjA0IDAgeiBNMTUzLjIyIDIwIGwwIC0xNCBsMi4yIDAgbDAgMTQgbC0yLjIgMCB6IE0xNjIuMzIgOCBsMCAzLjkgbDMuMDIgMCBsMCAyIGwtMy4wMiAwIGwwIDQuMSBsMy44IDAgbDAgMiBsLTYgMCBsMCAtMTQgbDYgMCBsMCAyIGwtMy44IDAgeiBNMTcxLjc4IDE0Ljc4IGwyLjA4IDAgbDAgMS44NiBjMCAyLjI0IC0xLjEyIDMuNTIgLTMuMjggMy41MiBzLTMuMjggLTEuMjggLTMuMjggLTMuNTIgbDAgLTcuMjggYzAgLTIuMjQgMS4xMiAtMy41MiAzLjI4IC0zLjUyIHMzLjI4IDEuMjggMy4yOCAzLjUyIGwwIDEuMzYgbC0yLjA4IDAgbDAgLTEuNSBjMCAtMSAtMC40NCAtMS4zOCAtMS4xNCAtMS4zOCBzLTEuMTQgMC4zOCAtMS4xNCAxLjM4IGwwIDcuNTYgYzAgMSAwLjQ0IDEuMzYgMS4xNCAxLjM2IHMxLjE0IC0wLjM2IDEuMTQgLTEuMzYgbDAgLTIgeiBNMTc3LjIyIDkuMjIgbDAgNy41NiBjMCAxIDAuNDQgMS4zOCAxLjE0IDEuMzggczEuMTQgLTAuMzggMS4xNCAtMS4zOCBsMCAtNy41NiBjMCAtMSAtMC40NCAtMS4zOCAtMS4xNCAtMS4zOCBzLTEuMTQgMC4zOCAtMS4xNCAxLjM4IHogTTE3NS4wMiAxNi42NCBsMCAtNy4yOCBjMCAtMi4yNCAxLjE4IC0zLjUyIDMuMzQgLTMuNTIgczMuMzQgMS4yOCAzLjM0IDMuNTIgbDAgNy4yOCBjMCAyLjI0IC0xLjE4IDMuNTIgLTMuMzQgMy41MiBzLTMuMzQgLTEuMjggLTMuMzQgLTMuNTIgeiBNMTgyLjg0IDkuMzYgYzAgLTIuMjQgMS4xIC0zLjUyIDMuMjQgLTMuNTIgczMuMjQgMS4yOCAzLjI0IDMuNTIgbDAgMC40NCBsLTIuMDggMCBsMCAtMC41OCBjMCAtMSAtMC40IC0xLjM4IC0xLjEgLTEuMzggcy0xLjEgMC4zOCAtMS4xIDEuMzggYzAgMS4wMiAwLjQ0IDEuNzggMS44OCAzLjA0IGMxLjg0IDEuNjIgMi40MiAyLjc4IDIuNDIgNC4zOCBjMCAyLjI0IC0xLjEyIDMuNTIgLTMuMjggMy41MiBzLTMuMjggLTEuMjggLTMuMjggLTMuNTIgbDAgLTAuODYgbDIuMDggMCBsMCAxIGMwIDEgMC40NCAxLjM2IDEuMTQgMS4zNiBzMS4xNCAtMC4zNiAxLjE0IC0xLjM2IGMwIC0xLjAyIC0wLjQ0IC0xLjc4IC0xLjg4IC0zLjA0IGMtMS44NCAtMS42MiAtMi40MiAtMi43OCAtMi40MiAtNC4zOCB6IE0xOTIuNTIgMjAgbDAgLTQuNjQgbC0yLjc4IC05LjM2IGwyLjMgMCBsMS42NiA2LjM4IGwwLjA0IDAgbDEuNjYgLTYuMzggbDIuMSAwIGwtMi43OCA5LjM2IGwwIDQuNjQgbC0yLjIgMCB6IE0xOTcuOTYgOS4zNiBjMCAtMi4yNCAxLjEgLTMuNTIgMy4yNCAtMy41MiBzMy4yNCAxLjI4IDMuMjQgMy41MiBsMCAwLjQ0IGwtMi4wOCAwIGwwIC0wLjU4IGMwIC0xIC0wLjQgLTEuMzggLTEuMSAtMS4zOCBzLTEuMSAwLjM4IC0xLjEgMS4zOCBjMCAxLjAyIDAuNDQgMS43OCAxLjg4IDMuMDQgYzEuODQgMS42MiAyLjQyIDIuNzggMi40MiA0LjM4IGMwIDIuMjQgLTEuMTIgMy41MiAtMy4yOCAzLjUyIHMtMy4yOCAtMS4yOCAtMy4yOCAtMy41MiBsMCAtMC44NiBsMi4wOCAwIGwwIDEgYzAgMSAwLjQ0IDEuMzYgMS4xNCAxLjM2IHMxLjE0IC0wLjM2IDEuMTQgLTEuMzYgYzAgLTEuMDIgLTAuNDQgLTEuNzggLTEuODggLTMuMDQgYy0xLjg0IC0xLjYyIC0yLjQyIC0yLjc4IC0yLjQyIC00LjM4IHogTTIwNS4wOCA4IGwwIC0yIGw2LjggMCBsMCAyIGwtMi4zIDAgbDAgMTIgbC0yLjIgMCBsMCAtMTIgbC0yLjMgMCB6IE0yMTUuMDQgOCBsMCAzLjkgbDMuMDIgMCBsMCAyIGwtMy4wMiAwIGwwIDQuMSBsMy44IDAgbDAgMiBsLTYgMCBsMCAtMTQgbDYgMCBsMCAyIGwtMy44IDAgeiBNMjIzLjI0IDYgbDEuNiA5Ljk0IGwwLjA0IDAgbDEuNDggLTkuOTQgbDMuMDYgMCBsMCAxNCBsLTIuMDggMCBsMCAtMTAuMDQgbC0wLjA0IDAgbC0xLjQ4IDEwLjA0IGwtMi4wOCAwIGwtMS42IC05LjkgbC0wLjA0IDAgbDAgOS45IGwtMS45MiAwIGwwIC0xNCBsMy4wNiAwIHogTTIzMC43NCA5LjM2IGMwIC0yLjI0IDEuMSAtMy41MiAzLjI0IC0zLjUyIHMzLjI0IDEuMjggMy4yNCAzLjUyIGwwIDAuNDQgbC0yLjA4IDAgbDAgLTAuNTggYzAgLTEgLTAuNCAtMS4zOCAtMS4xIC0xLjM4IHMtMS4xIDAuMzggLTEuMSAxLjM4IGMwIDEuMDIgMC40NCAxLjc4IDEuODggMy4wNCBjMS44NCAxLjYyIDIuNDIgMi43OCAyLjQyIDQuMzggYzAgMi4yNCAtMS4xMiAzLjUyIC0zLjI4IDMuNTIgcy0zLjI4IC0xLjI4IC0zLjI4IC0zLjUyIGwwIC0wLjg2IGwyLjA4IDAgbDAgMSBjMCAxIDAuNDQgMS4zNiAxLjE0IDEuMzYgczEuMTQgLTAuMzYgMS4xNCAtMS4zNiBjMCAtMS4wMiAtMC40NCAtMS43OCAtMS44OCAtMy4wNCBjLTEuODQgLTEuNjIgLTIuNDIgLTIuNzggLTIuNDIgLTQuMzggeiI+PC9wYXRoPjwvZz4KCQkJPC9nPgoJCTwvc3ZnPgoJ";
+document.getElementById("logo").src = "data:image/svg+xml;base64," + LOGO_B64;
+
+const LAYERS = {
+  4: "L4 · Orchestration & Client Ownership — Samture",
+  3: "L3 · AI Execution & Agentic Workflows — AI execution partner",
+  2: "L2 · Knowledge & Intelligence — knowledge graph partner",
+  1: "L1 · Trusted Data Foundation — data & security",
+  0: "L0 · Sovereign Infrastructure — infrastructure partner"
+};
+const DOMAINS = ["Strategy","Semantic Intelligence","Data Foundation","AI & Technology","Trust & Governance","Operating Model","People & Adoption","Performance & Scale"];
+
+/* Trust facets a packet can pass; gates cycle through these */
+const FACETS = ["TLS 1.3 in transit","AES-256 at rest","pseudonymised payload","key-based access","decision logged"];
+
+/* Activity pool — layer, title, actor, domain index, phase */
+const POOL = [
+  [4,"Daystart completed — all partners present","Samture delivery lead",5,"rhythm"],
+  [4,"Sprint backlog re-prioritised with client team","Samture architect",0,"build"],
+  [4,"Decision logged: entity model v3 approved","Client product owner",4,"build"],
+  [4,"Blueprint chapter updated — integration pattern","Samture architect",3,"build"],
+  [4,"Weekly steering note sent to sponsor","Samture delivery lead",5,"build"],
+  [4,"Scope refinement after data review session","Samture architect",0,"shaping"],
+  [3,"Grounded answer test — batch passed 96% factuality","AI engineer — execution partner",3,"build"],
+  [3,"Agentic workflow integrated in claims process","AI engineer — execution partner",6,"build"],
+  [3,"Evaluation set extended with Arabic queries","AI engineer — execution partner",3,"build"],
+  [3,"Copilot UI reviewed with end users","Adoption lead",6,"build"],
+  [3,"Fallback path tested — graceful degrade OK","AI engineer — execution partner",5,"build"],
+  [2,"Ontology iteration merged — 214 concepts","Knowledge engineer — delivery partner",1,"build"],
+  [2,"Core term aligned: “customer” now one definition","Knowledge engineer — delivery partner",1,"build"],
+  [2,"Source mapping: ERP fields → knowledge model","Knowledge engineer — delivery partner",1,"build"],
+  [2,"Query validation with domain expert — 18/20 correct","Client domain expert",1,"build"],
+  [2,"Raw data usability assessed — source DWH-01","Knowledge engineer — delivery partner",2,"shaping"],
+  [2,"Regulatory concepts linked into graph (PDPL)","Knowledge engineer — delivery partner",4,"build"],
+  [1,"Lineage recorded for source CRM-02","Data steward — client",2,"build"],
+  [1,"Data owner confirmed for finance mart","Data steward — client",2,"shaping"],
+  [1,"Quality gate active — completeness 98.2%","Data engineer",2,"build"],
+  [1,"Pseudonymisation rule deployed for HR data","Security engineer",4,"build"],
+  [1,"Access review: 3 exceptions closed","Security engineer",4,"build"],
+  [0,"Landing zone provisioned — UAE region","Infrastructure partner",3,"shaping"],
+  [0,"Stack inventory verified against assessment","Infrastructure partner",3,"shaping"],
+  [0,"Sovereignty check passed — data stays in-region","Infrastructure partner",4,"build"],
+  [0,"GPU capacity reserved for evaluation runs","Infrastructure partner",7,"build"],
+  [0,"Latency benchmark: 41 ms edge inference","Infrastructure partner",7,"build"]
+];
+const RHYTHM_TITLES = ["Daystart completed — all partners present","Sprint review held with client team","Retrospective: two improvements adopted"];
+
+/* Models — name, org, origin, status, arabic, languages, hosting, note */
+const MODELS = [
+  ["Jais","G42 / Inception · UAE","selected",true,"Arabic-first, English","UAE sovereign cloud / on-prem","Selected for Arabic-language workloads"],
+  ["Falcon","TII · Abu Dhabi","tested",true,"Arabic, English","On-prem capable, UAE origin","Tested — strong open-weight option in-region"],
+  ["ALLaM","SDAIA · KSA","candidate",true,"Arabic","KSA sovereign","Candidate for GCC-wide Arabic coverage"],
+  ["Claude","Anthropic","selected",false,"English + multilingual","VPC deployment","Selected for reasoning & orchestration"],
+  ["GPT","OpenAI","tested",false,"Multilingual","Azure UAE region","Tested against evaluation set"],
+  ["Gemini","Google","candidate",false,"Multilingual","Cloud region t.b.d.","Candidate — pending sovereignty review"],
+  ["Llama","Meta","tested",false,"Multilingual","Fully on-prem","Tested — sovereign fallback, self-hosted"],
+  ["Mistral","Mistral AI · EU","candidate",false,"Multilingual","Edge / on-prem","Candidate for edge inference"]
+];
+
+/* ---------------- drill-down content ---------------- */
+const LAYER_INFO = {
+  4: { owner: "Samture", text: "The only layer with full sight across the ecosystem. Samture holds the client relationship, the architecture and the governance — and decides which partner moves when. Strategy, accountability and delivery come together here.",
+       delivers: ["Sprint plans and daystart facilitation across all partners","Decision log — every architectural choice recorded and owned","Steering notes that keep the sponsor ahead of surprises","The Blueprint kept current as the build learns"], domains: [0,5,4] },
+  3: { owner: "AI execution partner", text: "Conversational AI, copilots and agentic workflows — built on top of the knowledge layer, so every answer is grounded, compliant and context-aware instead of generic model output.",
+       delivers: ["Grounded answer tests against the evaluation set","Agentic workflows integrated into real processes","Arabic and English evaluation coverage","Graceful fallback when model confidence is low"], domains: [3,6] },
+  2: { owner: "Knowledge graph partner", text: "Where raw data becomes meaning: ontologies, a knowledge graph and semantic APIs. This is the differentiator the whole stack inherits from — and the one layer where the delivery partner works directly with the client's own domain experts.",
+       delivers: ["Ontology iterations shaped with client experts","One agreed definition per core business term","Source-to-model mappings, validated by query tests","Regulation linked into the graph (e.g. PDPL)"], domains: [1,2] },
+  1: { owner: "Data & security", text: "Lineage, ownership, quality and protection for every data point AI will touch. Pseudonymisation and key-based access are applied here — trust is built in before intelligence is added on top.",
+       delivers: ["Lineage per critical source, back to system and owner","Quality gates with accountable owners","Pseudonymisation rules for sensitive domains","Access reviews — exceptions closed, not tolerated"], domains: [2,4] },
+  0: { owner: "Infrastructure partner", text: "The physical and computational ground: sovereign landing zones, edge or on-prem compute, data that stays in-region by design. Ultra-low latency where the work actually happens.",
+       delivers: ["Landing zones provisioned in-region (UAE)","Stack and hyperscaler inventory from the assessment","Sovereignty checks per deployment","Capacity reserved for evaluation and inference runs"], domains: [3,7] }
+};
+const FACET_INFO = {
+  "TLS 1.3 in transit": "Everything moving between layers is encrypted on the wire. A hand-off is never readable in transport — not by the network, not by an intermediary.",
+  "AES-256 at rest": "Stored data is encrypted with AES-256. A copied disk or a leaked bucket yields ciphertext, not knowledge.",
+  "pseudonymised payload": "Identities are separated from content before data crosses a boundary. The receiving layer works with meaning, not with persons — re-identification requires client-held keys.",
+  "key-based access": "Access is not a database permission but key possession — and the keys stay with the client. No key, no data. That includes us.",
+  "decision logged": "Every hand-off and every architectural decision writes an immutable log entry. When a regulator asks why the model decided that, the answer exists."
+};
+const STEP_INFO = [
+  { t: "Readiness assessment", text: "Eight domains, twenty-four honest statements. Not a maturity report — an order: where to begin, and why. Honesty beats optimism; the score is only useful if it is true.",
+    kv: [["Duration","±3 minutes, self-serve"],["Outcome","Readiness score and a priority order per domain"]] },
+  { t: "Decision Sprint", text: "Four weeks to an evidence-based executive decision: Go or Prepare. The Capability Index applied to your organisation, your data and one candidate use case — evidence instead of self-assessment.",
+    kv: [["Duration","4 weeks"],["Outcome","Go / Prepare, delivered as an Engineering Blueprint"],["Mechanics","Fee offset against phase 2 within 90 days"]] },
+  { t: "Engineering Blueprint", text: "The architecture decisions, the governance design and a build plan your engineers can start on. Not a report that sits on a shelf — the working drawing for the Cornerstone.",
+    kv: [["Outcome","Signed-off blueprint: architecture, governance, build plan"]] },
+  { t: "Cornerstone Sprint", text: "The first controlled, production-grade build with full source traceability. The cornerstone is the stone that sets the line for every stone after it — this is no experiment.",
+    kv: [["Duration","6 weeks"],["Outcome","First production-grade capability on the governed foundation"],["Right now","Build iteration 3 of 5 — phase 2"]] },
+  { t: "Scale", text: "The engine scales. Models, definitions and governance are reused across use cases — every next one starts cheaper and faster than the last, on the same trusted foundation.",
+    kv: [["Outcome","A growing portfolio on one governed knowledge foundation"]] }
+];
+const DOMAIN_INFO = [
+  "A prioritised, owned use-case portfolio — chosen on business value and regulatory fit, not on what vendors demonstrated.",
+  "One agreed meaning across systems; relationships modelled explicitly, answers grounded in verified knowledge. The layer almost nobody measures — and the single biggest lever. The moat.",
+  "Traceability, ownership and measured quality for every data point AI relies on. Traceability is the cheapest trust you can buy.",
+  "A deliberate, defensible stack with exit options per vendor — swap or add a model, including Arabic models, without rebuilding.",
+  "Answer the regulator with evidence: access by design, decisions logged, PDPL / DIFC / ADGM / CBUAE / DOH explicitly mapped.",
+  "Who owns AI on Monday morning — budget, incidents, escalation and structural funding that survive a reorganisation.",
+  "The people who must act on AI output trust it enough to actually do so — adoption is trust, not training attendance.",
+  "The second use case must be cheaper than the first. Reuse is designed — it never happens by hope."
+];
+const recent = { 0: [], 1: [], 2: [], 3: [], 4: [] };
+
+/* Architecture blueprint — per layer: components with build status */
+const ARCH = [
+  { l: 4, name: "Orchestration", comps: [
+    ["Delivery governance","built","Decision rights, escalation paths and cadence — agreed in the Decision Sprint, running since day one."],
+    ["Decision log","built","Every architectural decision recorded, owned and auditable."],
+    ["Partner coordination","built","One orchestrated team across all delivery partners, under a single accountable architect."],
+    ["Value tracking","building","Delivered value measured against the Blueprint projections."]]},
+  { l: 3, name: "AI execution", comps: [
+    ["Knowledge assistant","building","The client-facing assistant — grounded answers with source references, EN + AR."],
+    ["Agentic workflow #1","building","The first process automated end-to-end on the governed foundation."],
+    ["Evaluation harness","built","Continuous factuality and quality testing on every iteration."],
+    ["Guardrails & fallback","building","Low-confidence answers route to a human — gracefully, and logged."],
+    ["Copilot rollout","planned","Wider rollout once the Cornerstone proves the pattern."]]},
+  { l: 2, name: "Knowledge & intelligence", comps: [
+    ["Core ontology","built","The agreed meaning of the business — 214 concepts and growing."],
+    ["Knowledge graph","built","Three source systems connected into one queryable graph."],
+    ["Semantic API","building","One controlled way in, for every consumer of knowledge."],
+    ["Regulation graph","building","PDPL and sector rules linked to the exact concepts they govern."],
+    ["RAG pipeline","built","Retrieval grounded in the graph — precision, not bulk documents."]]},
+  { l: 1, name: "Trusted data foundation", comps: [
+    ["Lineage registry","built","Every critical data point traceable to its source system and owner."],
+    ["Quality gates","built","Measured, owned and enforced before data enters the graph."],
+    ["Pseudonymisation","built","Identity separated from meaning at every boundary."],
+    ["Client key management","built","The keys stay with the client — by design, not by policy."],
+    ["Access control","building","Key-based access rolled out across all consumers."]]},
+  { l: 0, name: "Sovereign infrastructure", comps: [
+    ["Landing zone (UAE)","built","Provisioned in-region; data never leaves."],
+    ["Observability","built","The telemetry this very dashboard runs on."],
+    ["Edge inference","building","Low-latency inference close to where the work happens."],
+    ["Scale-out capacity","planned","Reserved for phase 2 — Scale."]]}
+];
+
+/* Samture IP inventory — name, kind, story, where it shows on this screen */
+const IP = [
+  ["Decision Sprint","step 1","Four weeks to an evidence-based Go or Prepare — the entry point of every engagement, under the procurement threshold and offset against phase 2.","The client journey strip at the top."],
+  ["Samture Capability Index","diagnostic","Eight domains that turn readiness into an order: where to begin, and why. Semantic Intelligence is the domain almost nobody else measures.","The AI readiness radar."],
+  ["Engineering Blueprint","deliverable","The architecture decisions, governance design and build plan engineers can start on — the working drawing, not a report.","The architecture build-out panel."],
+  ["Cornerstone Sprint","step 3","The first controlled, production-grade build with full source traceability — the stone that sets the line for every stone after it.","This entire engagement view."],
+  ["Encrypted Trust Engine","security model","Encryption, pseudonymisation and client-held keys applied between every layer — trust as a gate, not an afterthought.","The lit gates inside the chain."],
+  ["Trusted-Production Method","the whole","Sprint, Index, Blueprint, Cornerstone, Scale — one named, repeatable method that carries every engagement from strategy to trusted production.","Everything on this screen."],
+  ["Pitwall","this product","Live delivery telemetry over the entire ecosystem — every layer, every partner, every hand-off in one pane of glass.","You are looking at it."]
+];
+
+/* ---------------- state ---------------- */
+const START = { demoMin: 9*60+41, day: 2, week: 3, counts: {0:6,1:14,2:17,3:9,4:12},
+  domains: [92,58,74,56,81,66,49,38], hall: [12.4,8.1,5.2,3.4,2.3], tok: [9400,7100,5600,4300,3640],
+  daystarts: 11, reviews: 2, decisions: 23, acts: 58, jp: 54 };
+let S, speed = 1, running = true, evtSeq = 0, selectedEvt = null, timers = [];
+
+function reset() {
+  S = JSON.parse(JSON.stringify(START));
+  document.getElementById("feed").innerHTML = "";
+  document.getElementById("prov").classList.remove("open");
+  selectedEvt = null;
+  for (const k in S.counts) document.getElementById("cnt-"+k).textContent = S.counts[k];
+  seedFeed();
+  drawRadar(); drawSparks(); syncStats();
+}
+
+/* ---------------- clock ---------------- */
+function fmtClock() {
+  const h = Math.floor(S.demoMin/60)%24, m = Math.floor(S.demoMin%60), s = Math.floor((S.demoMin*60)%60);
+  return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function tickClock() {
+  if (running) {
+    S.demoMin += 0.035 * speed;               /* ~2 demo min per real second at 1x */
+    if (S.demoMin >= 18*60) { S.demoMin = 8*60+30; S.day = S.day%5 + 1; S.daystarts++; }
+  }
+  document.getElementById("clock").textContent = fmtClock();
+  document.getElementById("clock-day").textContent = "Week "+S.week+" · Day "+S.day+" · GST";
+}
+
+/* ---------------- feed & chain ---------------- */
+function stamp() { const h=Math.floor(S.demoMin/60)%24, m=Math.floor(S.demoMin%60); return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"); }
+
+function fireEvent(initial, forced) {
+  const rhythm = !forced && Math.random() < 0.12;
+  let layer, title, actor, dom, phase;
+  if (forced) { [layer, title, actor, dom, phase] = forced; }
+  else if (rhythm) { layer = 4; title = RHYTHM_TITLES[Math.floor(Math.random()*RHYTHM_TITLES.length)]; actor = "All teams — Samture facilitated"; dom = 5; phase = "rhythm"; }
+  else { const p = POOL[Math.floor(Math.random()*POOL.length)]; [layer, title, actor, dom, phase] = p; }
+  const id = ++evtSeq;
+  const time = stamp();
+  const gatesPassed = FACETS.slice(0, 2 + Math.floor(Math.random()*3));
+
+  /* feed entry */
+  const feed = document.getElementById("feed");
+  const el = document.createElement("div");
+  el.className = "evt" + (phase === "rhythm" ? " rhythm-evt" : "");
+  el.innerHTML = '<span class="t">'+time+'</span><span><span class="title">'+title+'</span>'
+    + '<span class="tags"><span class="tag layer-tag">L'+layer+'</span>'
+    + '<span class="tag'+(phase==="rhythm"?" rhythm":"")+'">'+(phase==="rhythm"?"agile rhythm":phase==="shaping"?"phase 1 · shaping":"phase 2 · build")+'</span>'
+    + '<span class="tag">'+DOMAINS[dom]+'</span></span></span>';
+  el.onclick = () => selectEvt(el, {title, actor, layer, dom, phase, time, gatesPassed});
+  feed.prepend(el);
+  recent[layer].unshift({ time, title });
+  if (recent[layer].length > 5) recent[layer].pop();
+  while (feed.children.length > 34) feed.removeChild(feed.lastChild);
+
+  if (!initial) {
+    /* chain animation */
+    flashLayer(layer);
+    animatePacket(layer);
+    document.getElementById("act-"+layer).textContent = title;
+    S.counts[layer]++; document.getElementById("cnt-"+layer).textContent = S.counts[layer];
+    /* stats drift */
+    S.acts++; if (phase === "rhythm") title.includes("review") ? S.reviews++ : title.includes("Retro") ? null : S.daystarts += 0;
+    if (Math.random() < .3) S.decisions++;
+    S.domains[dom] = Math.min(97, S.domains[dom] + 0.25 + Math.random()*0.35);
+    S.jp = Math.min(96, S.jp + 0.15);
+    /* outcome metrics creep toward target */
+    const h = S.hall, t = S.tok;
+    h[h.length-1] = Math.max(1.6, h[h.length-1] - Math.random()*0.04);
+    t[t.length-1] = Math.max(3050, t[t.length-1] - Math.random()*22);
+    drawRadar(); drawSparks(); syncStats();
+  }
+}
+
+function selectEvt(el, e) {
+  document.querySelectorAll(".evt.sel").forEach(x => x.classList.remove("sel"));
+  el.classList.add("sel");
+  document.getElementById("pv-title").textContent = e.title;
+  document.getElementById("pv-actor").textContent = e.actor;
+  document.getElementById("pv-layer").textContent = LAYERS[e.layer];
+  document.getElementById("pv-phase").textContent = e.phase === "rhythm" ? "Agile rhythm (daystarts, reviews, retro)" : e.phase === "shaping" ? "Phase 1 — discovery & shaping" : "Phase 2 — build iteration 3";
+  document.getElementById("pv-domain").textContent = DOMAINS[e.dom] + " (Capability Index)";
+  document.getElementById("pv-logged").textContent = "Week "+S.week+" · Day "+S.day+" · "+e.time+" GST · immutable log entry #"+(4200+evtSeq);
+  const tp = document.getElementById("pv-trust"); tp.innerHTML = "";
+  e.gatesPassed.forEach(f => { const s = document.createElement("span"); s.className = "tag layer-tag"; s.textContent = f; tp.appendChild(s); });
+  document.getElementById("prov").classList.add("open");
+  flashLayer(e.layer);
+}
+
+function flashLayer(n) {
+  const el = document.querySelector('.layer[data-layer="'+n+'"]');
+  if (!el) return;
+  el.classList.add("hot");
+  setTimeout(() => el.classList.remove("hot"), 1400);
+}
+
+function animatePacket(targetLayer) {
+  /* packet travels bottom (L0) up to the target layer through the gates */
+  const chain = document.getElementById("chain");
+  const layers = [...chain.querySelectorAll(".layer")];   /* order: L4..L0 top→bottom */
+  const startEl = layers[layers.length-1], endEl = layers.map(l=>+l.dataset.layer).indexOf(+targetLayer);
+  const endLayer = layers[endEl];
+  const cRect = chain.getBoundingClientRect();
+  const y0 = startEl.getBoundingClientRect().top - cRect.top + startEl.offsetHeight/2;
+  const y1 = endLayer.getBoundingClientRect().top - cRect.top + endLayer.offsetHeight/2;
+  const dot = document.createElement("div");
+  dot.className = "rail"; dot.style.top = y0+"px"; dot.style.opacity = 1;
+  chain.appendChild(dot);
+  const dur = 900;
+  const t0 = performance.now();
+  const gates = [...chain.querySelectorAll(".gate")];
+  function step(t) {
+    const p = Math.min(1, (t-t0)/dur), ease = 1-Math.pow(1-p,3);
+    const y = y0 + (y1-y0)*ease;
+    dot.style.top = y+"px";
+    gates.forEach(g => {
+      const gr = g.getBoundingClientRect(), gy = gr.top - cRect.top + gr.height/2;
+      if (Math.abs(gy - y) < 12 && !g.classList.contains("hot")) {
+        g.classList.add("hot");
+        const txt = g.querySelector(".g-txt");
+        txt.textContent = FACETS[Math.floor(Math.random()*FACETS.length)];
+        setTimeout(() => g.classList.remove("hot"), 700);
+      }
+    });
+    if (p < 1) requestAnimationFrame(step); else { dot.style.opacity = 0; setTimeout(()=>dot.remove(), 300); }
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------------- radar ---------------- */
+function drawRadar() {
+  const svg = document.getElementById("radar"), CX = 112, CY = 100, R = 60;
+  const pt = (i, r) => { const a = -Math.PI/2 + i*(2*Math.PI/8); return [CX + r*Math.cos(a), CY + r*Math.sin(a)]; };
+  let s = "";
+  for (const g of [0.33, 0.66, 1]) {
+    s += '<polygon class="radar-grid" points="' + DOMAINS.map((_,i)=>pt(i,R*g).join(",")).join(" ") + '"/>';
+  }
+  DOMAINS.forEach((d,i)=>{ const [x,y]=pt(i,R); s += '<line class="radar-axis" x1="'+CX+'" y1="'+CY+'" x2="'+x+'" y2="'+y+'"/>'; });
+  const poly = S.domains.map((v,i)=>pt(i, R*v/100));
+  s += '<polygon class="radar-poly" points="'+poly.map(p=>p.join(",")).join(" ")+'"/>';
+  poly.forEach(p => s += '<circle class="radar-dot" cx="'+p[0]+'" cy="'+p[1]+'" r="2.1"/>');
+  const LBL = ["Strategy","Semantic","Data","AI & Tech","Trust & Gov","Op. Model","People","Perf & Scale"];
+  LBL.forEach((d,i)=>{ const [x,y]=pt(i,R+14);
+    s += '<text class="radar-lbl" data-i="'+i+'" x="'+x+'" y="'+(y+2.5)+'" text-anchor="'+(Math.abs(x-CX)<8?"middle":x>CX?"start":"end")+'">'+d+'</text>'; });
+  svg.innerHTML = s;
+  const score = Math.round(S.domains.reduce((a,b)=>a+b,0)/8);
+  document.getElementById("score").textContent = score;
+  document.getElementById("score-verdict").textContent = score >= 75 ? "Go — trusted production" : score >= 55 ? "On track to Go" : "Prepare";
+}
+
+/* ---------------- sparklines ---------------- */
+function spark(id, data, fmt, invertGood) {
+  const svg = document.getElementById(id);
+  const W = svg.clientWidth || 150, H = 46, P = 4;
+  const min = Math.min(...data)*0.9, max = Math.max(...data)*1.05;
+  const x = i => P + i*(W-2*P)/(data.length-1);
+  const y = v => H-P - (v-min)/(max-min)*(H-2*P);
+  const pts = data.map((v,i)=>[x(i),y(v)]);
+  const line = pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  svg.setAttribute("viewBox", "0 0 "+W+" "+H);
+  svg.innerHTML =
+    '<defs><linearGradient id="sparkgrad" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="rgba(34,184,181,.28)"/><stop offset="1" stop-color="rgba(34,184,181,0)"/></linearGradient></defs>'
+    + '<path class="spark-area" d="'+line+' L'+pts[pts.length-1][0]+' '+(H-P)+' L'+pts[0][0]+' '+(H-P)+' Z"/>'
+    + '<path class="spark-line" d="'+line+'"/>'
+    + '<circle class="spark-end" cx="'+pts[pts.length-1][0]+'" cy="'+pts[pts.length-1][1]+'" r="3"/>'
+    + pts.map((p,i)=>'<text class="spark-hover" x="'+p[0]+'" y="'+(p[1]-5)+'" text-anchor="middle" opacity="0">'+fmt(data[i])+'</text>').join("")
+    + pts.map((p,i)=>'<rect x="'+(p[0]-((W-2*P)/(data.length-1))/2)+'" y="0" width="'+((W-2*P)/(data.length-1))+'" height="'+H+'" fill="transparent" data-i="'+i+'"/>').join("");
+  svg.querySelectorAll("rect").forEach(r => {
+    r.addEventListener("mouseenter", () => { svg.querySelectorAll(".spark-hover").forEach((t,i)=>t.setAttribute("opacity", i==r.dataset.i?1:0)); });
+    r.addEventListener("mouseleave", () => svg.querySelectorAll(".spark-hover").forEach(t=>t.setAttribute("opacity",0)));
+  });
+}
+function drawSparks() {
+  spark("spark-hall", S.hall, v=>v.toFixed(1)+"%");
+  spark("spark-tok", S.tok, v=>Math.round(v).toLocaleString("en"));
+  document.getElementById("hall-val").textContent = S.hall[S.hall.length-1].toFixed(1)+"%";
+  document.getElementById("hall-delta").textContent = "▼ "+Math.round((1-S.hall[S.hall.length-1]/S.hall[0])*100)+"%";
+  document.getElementById("tok-val").textContent = Math.round(S.tok[S.tok.length-1]).toLocaleString("en");
+  document.getElementById("tok-delta").textContent = "▼ "+Math.round((1-S.tok[S.tok.length-1]/S.tok[0])*100)+"%";
+}
+
+/* ---------------- models ---------------- */
+function buildModels() {
+  const grid = document.getElementById("model-grid");
+  MODELS.forEach((m, i) => {
+    const el = document.createElement("div");
+    el.className = "model" + (m[3] ? " arabic" : "");
+    el.innerHTML = '<span class="m-status '+m[2]+'"></span><div class="m-name">'+m[0]+'</div><div class="m-org">'+m[1]+'</div>';
+    el.onclick = () => {
+      const det = document.getElementById("model-detail");
+      const already = el.classList.contains("sel");
+      document.querySelectorAll(".model.sel").forEach(x=>x.classList.remove("sel"));
+      if (already) { det.classList.remove("open"); return; }
+      el.classList.add("sel");
+      det.innerHTML = '<h4>'+m[0]+'<span>'+m[1]+'</span></h4><table>'
+        + '<tr><td>Status</td><td>'+m[6]+'</td></tr>'
+        + '<tr><td>Languages</td><td>'+m[4]+'</td></tr>'
+        + '<tr><td>Sovereignty</td><td>'+m[5]+'</td></tr>'
+        + '<tr><td>Grounding</td><td>Answers grounded in the client knowledge layer — never in training data alone</td></tr>'
+        + '</table><div class="swap-note">⇄ Model-agnostic by design — swap or add a model, including Arabic models, without rebuilding the foundation.</div>';
+      det.classList.add("open");
+    };
+    grid.appendChild(el);
+  });
+}
+
+/* ---------------- stats & journey ---------------- */
+function syncStats() {
+  document.getElementById("r-daystarts").textContent = S.daystarts;
+  document.getElementById("r-reviews").textContent = S.reviews;
+  document.getElementById("r-decisions").textContent = S.decisions;
+  document.getElementById("r-acts").textContent = S.acts;
+  document.getElementById("j-pct").textContent = Math.round(S.jp)+"%";
+  document.getElementById("j-now").style.setProperty("--jp", S.jp+"%");
+}
+
+/* ---------------- scheduler ---------------- */
+function schedule() {
+  const delay = (5200 + Math.random()*7000) / speed;
+  timers.push(setTimeout(() => { if (running) fireEvent(false); schedule(); }, delay));
+}
+function seedFeed() {
+  const saveMin = S.demoMin;
+  const sample = [...POOL].sort(() => Math.random() - .5).slice(0, 7);
+  sample.forEach((row, idx) => { S.demoMin = saveMin - (7-idx)*9 - Math.random()*5; fireEvent(true, row); });
+  S.demoMin = saveMin;
+}
+
+/* ---------------- controls ---------------- */
+const btnPlay = document.getElementById("btn-play"), btnPause = document.getElementById("btn-pause"), btnFast = document.getElementById("btn-fast");
+function setMode(mode) {
+  running = mode !== "pause"; speed = mode === "fast" ? 4 : 1;
+  btnPlay.classList.toggle("active", mode === "play");
+  btnPause.classList.toggle("active", mode === "pause");
+  btnFast.classList.toggle("active", mode === "fast");
+}
+btnPlay.onclick = () => setMode("play");
+btnPause.onclick = () => setMode("pause");
+btnFast.onclick = () => setMode("fast");
+document.getElementById("btn-reset").onclick = () => { timers.forEach(clearTimeout); timers = []; reset(); setMode("play"); schedule(); };
+
+/* ---------------- drill-down drawer ---------------- */
+const drawer = document.getElementById("drawer"), backdrop = document.getElementById("backdrop");
+function openDrawer(eyebrow, title, html) {
+  document.getElementById("d-eyebrow").textContent = eyebrow;
+  document.getElementById("d-title").textContent = title;
+  document.getElementById("d-body").innerHTML = html;
+  drawer.classList.add("open"); backdrop.classList.add("open");
+  drawer.setAttribute("aria-hidden", "false");
+}
+function closeDrawer() { drawer.classList.remove("open"); backdrop.classList.remove("open"); drawer.setAttribute("aria-hidden", "true"); }
+backdrop.onclick = closeDrawer;
+document.getElementById("d-close").onclick = closeDrawer;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+
+const chip = t => '<span class="tag layer-tag">' + t + '</span>';
+function openLayer(n) {
+  const L = LAYER_INFO[n];
+  const evts = recent[n].map(e => '<li><span class="lt">'+e.time+'</span>'+e.title+'</li>').join("") || '<li>No telemetry yet this session</li>';
+  openDrawer("Layer L"+n+" · "+L.owner, document.querySelector('.layer[data-layer="'+n+'"] h3').textContent.replace(/^L\d\s*/,""),
+    '<p>'+L.text+'</p>'
+    + '<div class="d-sec"><h5>What this layer delivers</h5><ul class="d-list">'+L.delivers.map(d=>'<li>'+d+'</li>').join("")+'</ul></div>'
+    + '<div class="d-sec"><h5>Recent telemetry</h5><ul class="d-list">'+evts+'</ul></div>'
+    + '<div class="d-sec"><h5>Feeds readiness domains</h5><div class="d-chips">'+L.domains.map(i=>chip(DOMAINS[i])).join("")+'</div></div>'
+    + '<div class="d-sec"><h5>Protected by</h5><div class="d-chips">'+FACETS.map(chip).join("")+'</div></div>');
+  flashLayer(n);
+}
+function openGate(facet) {
+  openDrawer("Encrypted Trust Engine", facet.charAt(0).toUpperCase()+facet.slice(1),
+    '<p>'+(FACET_INFO[facet] || "")+'</p>'
+    + '<div class="d-sec"><h5>Why it sits between the layers</h5><p>Trust is not a layer you add later — it is the gate every hand-off must pass. Each transition in the chain applies the facets the context requires, and the keys stay with the client.</p></div>'
+    + '<div class="d-sec"><h5>All trust facets</h5><ul class="d-list">'+FACETS.map(f=>'<li><b style="color:var(--ink)">'+f+'</b> — '+FACET_INFO[f]+'</li>').join("")+'</ul></div>');
+}
+function openStep(i) {
+  const st = STEP_INFO[i];
+  openDrawer("Client journey · step "+i, st.t,
+    '<p>'+st.text+'</p>'
+    + '<div class="d-sec"><h5>At a glance</h5><table class="d-kv">'+st.kv.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join("")+'</table></div>');
+}
+function openDomain(i) {
+  const v = Math.round(S.domains[i]);
+  openDrawer("Capability Index · domain "+(i+1)+" of 8", DOMAINS[i],
+    '<div class="d-score"><span class="n">'+v+'<small>%</small></span><span style="font-size:11px;color:var(--ink-muted)">evidence-based, updated live from the chain</span></div>'
+    + '<div class="d-bar"><i style="width:'+v+'%"></i></div>'
+    + '<div class="d-sec"><p>'+DOMAIN_INFO[i]+'</p></div>'
+    + '<div class="d-sec"><h5>How it moves</h5><p>Every activity in the telemetry feed is tagged with the domain it strengthens. This score rises on delivered evidence — never on opinion.</p></div>');
+}
+
+document.querySelectorAll(".layer").forEach(el => el.onclick = () => openLayer(+el.dataset.layer));
+document.querySelectorAll(".gate").forEach(el => el.onclick = () => openGate(el.querySelector(".g-txt").textContent));
+document.querySelectorAll(".j-step").forEach((el, i) => el.onclick = () => openStep(i));
+document.getElementById("radar").addEventListener("click", e => { const i = e.target.dataset && e.target.dataset.i; if (i !== undefined) openDomain(+i); });
+
+/* ---------------- architecture build-out & IP ---------------- */
+function buildArch() {
+  const root = document.getElementById("arch");
+  root.innerHTML = ARCH.map(band =>
+    '<div class="arch-band"><div class="b-label"><b>L'+band.l+'</b>'+band.name+'</div><div class="b-comps">'
+    + band.comps.map((c,ci)=>'<span class="comp '+c[1]+'" data-l="'+band.l+'" data-c="'+ci+'">'+c[0]+'</span>').join("")
+    + '</div></div>').join("")
+    + '<div class="arch-legend">'
+    + '<span><i style="background:var(--teal-dim);border:1px solid rgba(34,184,181,.55)"></i>built</span>'
+    + '<span><i style="background:rgba(229,180,84,.08);border:1px solid rgba(229,180,84,.5)"></i>in build</span>'
+    + '<span><i style="border:1px dashed rgba(247,245,239,.3)"></i>planned</span>'
+    + '<span style="margin-left:auto">from the signed-off Engineering Blueprint</span></div>';
+  let built = 0, total = 0;
+  ARCH.forEach(b => b.comps.forEach(c => { total++; if (c[1] === "built") built++; }));
+  const pct = Math.round(built/total*100);
+  document.getElementById("arch-pct").textContent = pct + "% of blueprint built";
+  document.getElementById("arch-bar").style.width = pct + "%";
+  root.querySelectorAll(".comp").forEach(el => el.onclick = () => {
+    const band = ARCH.find(b => b.l == el.dataset.l), c = band.comps[+el.dataset.c];
+    const stxt = c[1] === "built" ? "Built and verified" : c[1] === "building" ? "In build — iteration 3" : "Planned — phase 2 (Scale)";
+    openDrawer("Blueprint · L"+band.l+" · "+band.name, c[0],
+      '<p>'+c[2]+'</p>'
+      + '<div class="d-sec"><h5>Status</h5><table class="d-kv">'
+      + '<tr><td>State</td><td>'+stxt+'</td></tr>'
+      + '<tr><td>Origin</td><td>Defined in the Engineering Blueprint; built in the Cornerstone Sprint.</td></tr>'
+      + '<tr><td>Traceability</td><td>Every build step for this component appears in the telemetry feed — tagged, timed and logged.</td></tr>'
+      + '</table></div>');
+  });
+}
+function buildIP() {
+  const root = document.getElementById("ip");
+  root.innerHTML = IP.map((p,i)=>'<div class="ip-row" data-i="'+i+'"><span class="tm">IP</span><span class="n">'+p[0]+'</span><span class="w">'+p[1]+'</span></div>').join("")
+    + '<div class="ip-note">Every element on this screen is carried by named, repeatable Samture IP. The method is the product — no engagement depends on improvisation.</div>';
+  root.querySelectorAll(".ip-row").forEach(el => el.onclick = () => {
+    const p = IP[+el.dataset.i];
+    openDrawer("Samture IP · "+p[1], p[0], '<p>'+p[2]+'</p><div class="d-sec"><h5>Where you see it</h5><p>'+p[3]+'</p></div>');
+  });
+}
+
+/* ---------------- boot ---------------- */
+buildArch();
+buildIP();
+buildModels();
+reset();
+setInterval(tickClock, 480);
+schedule();
+window.addEventListener("resize", drawSparks);
+</script>
+</body>
+</html>
